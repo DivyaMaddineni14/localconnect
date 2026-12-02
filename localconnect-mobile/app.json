@@ -1,0 +1,30 @@
+{
+  "expo": {
+    "name": "LocalConnect",
+    "slug": "localconnect",
+    "scheme": "localconnect",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "icon": "./assets/images/icon.png",
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      "expo-status-bar"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    },
+    "android": {
+      "package": "com.anonymous.localconnect",
+      "usesCleartextTraffic": true,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/images/icon.png",
+        "backgroundColor": "#4f46e5"
+      }
+    },
+    "ios": {
+      "bundleIdentifier": "com.anonymous.localconnect"
+    }
+  }
+}
