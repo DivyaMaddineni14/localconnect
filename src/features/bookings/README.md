@@ -1,1 +1,0 @@
-Booking creation, booking history and booking status logic belong here.\n

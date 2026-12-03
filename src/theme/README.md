@@ -1,1 +1,0 @@
-Colors, spacing, typography and theme tokens belong here.\n

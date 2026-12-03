@@ -1,1 +1,0 @@
-Shared TypeScript types belong here.\n

@@ -1,1 +1,0 @@
-Payment initiation, verification and payment history logic belong here.\n

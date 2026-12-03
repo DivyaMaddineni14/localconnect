@@ -1,1 +1,0 @@
-App-wide constants belong here.\n
