@@ -17,7 +17,6 @@
     },
     "android": {
       "package": "com.anonymous.localconnect",
-      "usesCleartextTraffic": true,
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/icon.png",
         "backgroundColor": "#4f46e5"
