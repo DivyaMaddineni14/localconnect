@@ -34,7 +34,7 @@ export const env = {
   host: process.env.HOST ?? '0.0.0.0',
   databaseUrl: readString(
     'DATABASE_URL',
-    'postgres://localconnect:localconnect@127.0.0.1:5433/localconnect',
+    'postgres://localconnect:localconnect@127.0.0.1:5432/localconnect',
   ),
   jwtSecret: readString('JWT_SECRET'),
   jwtExpiresIn: process.env.JWT_EXPIRES_IN ?? '7d',
