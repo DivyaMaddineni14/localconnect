@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import type { ComponentProps } from 'react';
-import { RefreshControl, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
+import { Pressable, RefreshControl, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
+import { useRouter } from 'expo-router';
+import { categories, locations } from '@/features/customer-services/catalog';
 import { Ionicons } from '@expo/vector-icons';
 import { Screen } from '@/components/common/Screen';
 import { Card } from '@/components/common/Card';
@@ -17,7 +19,7 @@ const CATEGORIES: Category[] = [
   { label: 'Plumbing', icon: 'water', tint: '#0ea5e9', desc: 'Leaks & fittings' },
   { label: 'Electrical', icon: 'flash', tint: '#f59e0b', desc: 'Wiring & repairs' },
   { label: 'Cleaning', icon: 'sparkles', tint: '#8b5cf6', desc: 'Home & office' },
-  { label: 'Repairs', icon: 'construct', tint: '#64748b', desc: 'Appliance fixes' },
+  { label: 'Repairs', icon: 'construct', tint: '#64748b', desc: 'Doors & windows' },
   { label: 'Painting', icon: 'color-palette', tint: '#ec4899', desc: 'Interior & exterior' },
   { label: 'Carpentry', icon: 'hammer', tint: '#b45309', desc: 'Furniture & woodwork' },
   { label: 'Gardening', icon: 'leaf', tint: '#22c55e', desc: 'Lawn & plants' },
@@ -65,6 +67,8 @@ const PROVIDERS: Provider[] = [
 ];
 
 export default function CustomerHomeScreen() {
+  const router = useRouter();
+  const location = locations[0];
   const { width } = useWindowDimensions();
   const cardWidth = (width - spacing.lg * 2 - spacing.md) / 2;
   const [refreshing, setRefreshing] = useState(false);
@@ -93,6 +97,12 @@ export default function CustomerHomeScreen() {
           placeholder="Search services…"
           placeholderTextColor={colors.inactive}
           style={styles.searchInput}
+          accessibilityLabel="Search services"
+          returnKeyType="search"
+          onSubmitEditing={({ nativeEvent }) => {
+            const query = nativeEvent.text.trim();
+            if (query) router.push({ pathname: '/customer-services/providers', params: { query, location } });
+          }}
         />
       </View>
 
@@ -102,38 +112,60 @@ export default function CustomerHomeScreen() {
       </View>
 
       <View style={styles.grid}>
-        {CATEGORIES.map((category) => (
-          <Card key={category.label} style={[styles.categoryCard, { width: cardWidth }]}>
-            <View style={[styles.categoryIcon, { backgroundColor: `${category.tint}1F` }]}>
-              <Ionicons name={category.icon} size={20} color={category.tint} />
-            </View>
-            <View style={styles.categoryText}>
-              <Text style={styles.categoryLabel} numberOfLines={1}>{category.label}</Text>
-              <Text style={styles.categoryDesc} numberOfLines={1}>{category.desc}</Text>
-            </View>
-          </Card>
-        ))}
+        {CATEGORIES.map((category) => {
+          const categoryId = categories.find(item => item.name === category.label)?.id;
+          return (
+            <Pressable
+              key={category.label}
+              accessibilityRole="button"
+              disabled={!categoryId}
+              style={{ width: cardWidth }}
+              onPress={() => {
+                if (categoryId) router.push({ pathname: '/customer-services/category', params: { categoryId, location } });
+              }}
+            >
+              <Card style={styles.categoryCard}>
+                <View style={[styles.categoryIcon, { backgroundColor: `${category.tint}1F` }]}>
+                  <Ionicons name={category.icon} size={20} color={category.tint} />
+                </View>
+                <View style={styles.categoryText}>
+                  <Text style={styles.categoryLabel} numberOfLines={1}>{category.label}</Text>
+                  <Text style={styles.categoryDesc} numberOfLines={1}>{category.desc}</Text>
+                </View>
+              </Card>
+            </Pressable>
+          );
+        })}
       </View>
 
       <Text style={styles.blockTitle}>Recommended near you</Text>
 
       {PROVIDERS.map((provider) => (
-        <Card key={provider.name} style={styles.providerCard}>
-          <View style={[styles.providerThumb, { backgroundColor: provider.tint }]} />
-          <View style={styles.providerBody}>
-            <View style={styles.providerTop}>
-              <Text style={styles.providerName} numberOfLines={1}>{provider.name}</Text>
-              <View style={styles.rating}>
-                <Text style={styles.ratingValue}>{provider.rating.toFixed(1)}</Text>
-                <Ionicons name="star" size={11} color={colors.warning} />
+        <Pressable
+          key={provider.name}
+          accessibilityRole="button"
+          onPress={() => router.push({
+            pathname: '/customer-services/providers',
+            params: { query: provider.name, location },
+          })}
+        >
+          <Card style={styles.providerCard}>
+            <View style={[styles.providerThumb, { backgroundColor: provider.tint }]} />
+            <View style={styles.providerBody}>
+              <View style={styles.providerTop}>
+                <Text style={styles.providerName} numberOfLines={1}>{provider.name}</Text>
+                <View style={styles.rating}>
+                  <Text style={styles.ratingValue}>{provider.rating.toFixed(1)}</Text>
+                  <Ionicons name="star" size={11} color={colors.warning} />
+                </View>
               </View>
+              <Text style={styles.providerMeta} numberOfLines={1}>
+                {provider.category} • {provider.distance}
+              </Text>
+              <Text style={styles.providerPrice}>From ₹{provider.from}</Text>
             </View>
-            <Text style={styles.providerMeta} numberOfLines={1}>
-              {provider.category} • {provider.distance}
-            </Text>
-            <Text style={styles.providerPrice}>From ₹{provider.from}</Text>
-          </View>
-        </Card>
+          </Card>
+        </Pressable>
       ))}
 
       <Text style={styles.blockTitle}>Quick tip</Text>
@@ -236,5 +268,4 @@ const styles = StyleSheet.create({
   },
   tipText: { fontSize: 13, lineHeight: 20, color: colors.textMuted },
 });
-
 
