@@ -17,6 +17,15 @@ const loginSchema = z.object({
   role: z.enum(['CUSTOMER', 'PROVIDER']).optional(),
 });
 
+const forgotPasswordSchema = z.object({
+  email: z.string().trim().toLowerCase().email('Enter a valid email address'),
+});
+
+const resetPasswordSchema = z.object({
+  token: z.string().regex(/^[a-f0-9]{64}$/i, 'Enter a valid password reset token'),
+  password: z.string().min(6, 'Password must be at least 6 characters').max(72, 'Password is too long'),
+});
+
 const authService = new AuthService();
 const requireAuth = createRequireAuth(authService);
 
@@ -30,6 +39,18 @@ router.post('/register', asyncHandler(async (req, res) => {
 router.post('/login', asyncHandler(async (req, res) => {
   const input = loginSchema.parse(req.body ?? {});
   res.json(await authService.login(input));
+}));
+
+router.post('/forgot-password', asyncHandler(async (req, res) => {
+  const input = forgotPasswordSchema.parse(req.body ?? {});
+  await authService.requestPasswordReset(input.email);
+  res.json({ message: 'If an account exists for that email, a reset link has been sent.' });
+}));
+
+router.post('/reset-password', asyncHandler(async (req, res) => {
+  const input = resetPasswordSchema.parse(req.body ?? {});
+  await authService.resetPassword(input.token, input.password);
+  res.json({ message: 'Your password has been reset. You can now sign in.' });
 }));
 
 router.get('/me', requireAuth, (req, res) => {

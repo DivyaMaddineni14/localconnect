@@ -11,6 +11,14 @@ export async function registerRequest(input: RegisterInput): Promise<AuthSession
   return data;
 }
 
+export async function requestPasswordReset(email: string): Promise<void> {
+  await api.post('/auth/forgot-password', { email });
+}
+
+export async function resetPassword(token: string, password: string): Promise<void> {
+  await api.post('/auth/reset-password', { token, password });
+}
+
 export async function fetchCurrentUser(): Promise<AuthUser> {
   const { data } = await api.get<{ user: AuthUser }>('/auth/me');
   return data.user;

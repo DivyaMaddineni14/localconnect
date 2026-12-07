@@ -33,8 +33,15 @@ export function getApiErrorMessage(
   fallback = 'Something went wrong. Please try again.',
 ): string {
   if (axios.isAxiosError(error)) {
-    const data = error.response?.data as { message?: unknown } | undefined;
+    const data = error.response?.data as { message?: unknown; debug?: unknown } | undefined;
     if (typeof data?.message === 'string' && data.message.length > 0) {
+      if (
+        process.env.NODE_ENV !== 'production' &&
+        typeof data.debug === 'string' &&
+        data.debug.length > 0
+      ) {
+        return `${data.message} (${data.debug})`;
+      }
       return data.message;
     }
     if (!error.response) {

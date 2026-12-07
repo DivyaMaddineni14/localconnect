@@ -10,12 +10,22 @@ Express, TypeScript and PostgreSQL.
 | GET    | `/health`            | -    | -                                      | `{ status, database }`|
 | POST   | `/api/auth/register` | -    | `{ name, email, password, role? }`     | `{ user, token }`     |
 | POST   | `/api/auth/login`    | -    | `{ email, password }`                  | `{ user, token }`     |
+| POST   | `/api/auth/forgot-password` | - | `{ email }` | Generic confirmation message |
+| POST   | `/api/auth/reset-password` | - | `{ token, password }` | Password reset confirmation |
 | GET    | `/api/auth/me`       | JWT  | -                                      | `{ user }`            |
 | POST   | `/api/auth/logout`   | -    | -                                      | `{ success: true }`   |
 
 `role` is `CUSTOMER` (default) or `PROVIDER`. Errors are returned as
 `{ message, errors?: [{ field, message }] }` with a matching HTTP status
 (`400` validation, `401` bad credentials, `409` duplicate email, `500` unexpected).
+
+Password reset links are sent over SMTP and expire after one hour. Configure
+`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, and `SMTP_FROM` in the
+backend `.env`; `SMTP_SECURE=true` enables implicit TLS. The reset email opens
+`PASSWORD_RESET_URL` (defaults to `localconnect://reset-password`) with the
+single-use token in its query string. The API stores only a hash of the token and
+returns the same confirmation for known and unknown email addresses. If SMTP is
+not configured, the forgot-password endpoint responds with HTTP 503.
 
 ## Project structure
 
@@ -47,7 +57,8 @@ backend/
    │  ├─ health.service.ts      # health check
    │  └─ catlogdb.ts            # catalog of all tables (created at startup)
    ├─ repositories/       # data access (SQL)
-   │  └─ user.repository.ts     # users table queries
+   │  ├─ user.repository.ts
+   │  └─ password-reset.repository.ts
    └─ middleware/
       └─ auth.ts                # bearer-token guard
 ```
@@ -62,7 +73,7 @@ a service and (if it needs data) a repository, then mount the controller once in
 
 ```bash
 cd backend
-cp .env.example .env          # then set JWT_SECRET
+cp .env.example .env          # set JWT_SECRET and SMTP settings for password reset
 npm install
 npm run db:init               # creates ./.pgdata and the localconnect database
 npm run dev                   # starts API and creates all tables on boot
@@ -81,12 +92,14 @@ creates every table automatically on boot.
 ## Schema
 
 `src/services/catlogdb.ts` is the catalog of every table and creates them all at
-startup: `users`, `providers`, `services`, `bookings`, `payments`, `saved_providers`
-and `notifications`, with foreign keys, check constraints and indexes. The DDL is
-idempotent (`IF NOT EXISTS`), so booting the app is always safe.
+startup: `users`, `password_reset_tokens`, `providers`, `services`, `bookings`,
+`payments`, `saved_providers` and `notifications`, with foreign keys, check
+constraints and indexes. The DDL is idempotent (`IF NOT EXISTS`), so booting the
+app is always safe.
 
-Only `users` is wired to endpoints today; the rest of the schema is ready for the
-bookings, provider, services, payments and notifications features.
+The authentication endpoints use `users` and `password_reset_tokens`; the
+remaining schema is ready for bookings, providers, services, payments and
+notifications.
 
 ## Quick check
 
@@ -100,4 +113,4 @@ curl -s -X POST http://127.0.0.1:9004/api/auth/register \
 ## Notes for production
 - Replace `JWT_SECRET`, restrict `CORS_ORIGIN`, and serve behind HTTPS.
 - Add refresh tokens / revocation if you need logout to invalidate tokens.
-- Add rate limiting on `/auth/login` and `/auth/register`.
+- Add rate limiting on login, registration, and password reset endpoints.

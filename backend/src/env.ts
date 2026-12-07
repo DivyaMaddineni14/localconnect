@@ -39,6 +39,30 @@ export const env = {
   jwtSecret: readString('JWT_SECRET'),
   jwtExpiresIn: process.env.JWT_EXPIRES_IN ?? '7d',
   corsOrigin: process.env.CORS_ORIGIN ?? '*',
+  passwordResetUrl: process.env.PASSWORD_RESET_URL?.trim() || 'localconnect://reset-password',
+  smtp: (() => {
+    const host = process.env.SMTP_HOST?.trim();
+    const port = process.env.SMTP_PORT?.trim();
+    const user = process.env.SMTP_USER?.trim();
+    const password = process.env.SMTP_PASSWORD;
+    const from = process.env.SMTP_FROM?.trim();
+
+    if (!host || !port || !user || !password || !from) return null;
+
+    const parsedPort = Number(port);
+    if (!Number.isInteger(parsedPort) || parsedPort < 1 || parsedPort > 65535) {
+      throw new Error('SMTP_PORT must be a valid port number.');
+    }
+
+    return {
+      host,
+      port: parsedPort,
+      secure: process.env.SMTP_SECURE?.trim().toLowerCase() === 'true',
+      user,
+      password,
+      from,
+    };
+  })(),
 } as const;
 
 export const isProduction = process.env.NODE_ENV === 'production';

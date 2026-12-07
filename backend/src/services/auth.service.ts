@@ -1,7 +1,9 @@
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
+import { createHash, randomBytes } from 'node:crypto';
 import { env } from '../env';
 import { HttpError, isUniqueViolation } from '../http';
+import { PasswordResetRepository } from '../repositories/password-reset.repository';
 import { UserRepository } from '../repositories/user.repository';
 import type {
   AccessTokenPayload,
@@ -11,6 +13,7 @@ import type {
   RegisterInput,
 } from '../types';
 import { toPublicUser } from '../types';
+import { sendPasswordResetEmail } from './password-reset-mailer';
 
 const SALT_ROUNDS = 10;
 
@@ -48,10 +51,13 @@ export function verifyAccessToken(token: string): AccessTokenPayload {
 /**
  * Core authentication logic (signup, login, current user). It knows nothing
  * about HTTP — controllers translate requests/responses for it. All SQL lives
- * in `UserRepository`.
+ * in the repositories.
  */
 export class AuthService {
-  constructor(private readonly users = new UserRepository()) {}
+  constructor(
+    private readonly users = new UserRepository(),
+    private readonly passwordResets = new PasswordResetRepository(),
+  ) {}
 
   async register(input: RegisterInput): Promise<AuthResult> {
     const passwordHash = await hashPassword(input.password);
@@ -95,5 +101,35 @@ export class AuthService {
   /** Loads the current user for a token subject id (used by the auth guard). */
   async getCurrentUser(id: string): Promise<PublicUser | null> {
     return this.users.findById(id);
+  }
+
+  async requestPasswordReset(email: string): Promise<void> {
+    if (!env.smtp) {
+      throw new HttpError(503, 'Password reset email is not configured on this server.');
+    }
+
+    const row = await this.users.findByEmail(email);
+    if (!row) return;
+
+    const token = randomBytes(32).toString('hex');
+    const tokenHash = createHash('sha256').update(token).digest('hex');
+    const expiresAt = new Date(Date.now() + 60 * 60 * 1000);
+
+    await this.passwordResets.createOrReplace(row.id, tokenHash, expiresAt);
+    try {
+      await sendPasswordResetEmail(row.email, token);
+    } catch (error) {
+      await this.passwordResets.deleteByHash(tokenHash);
+      throw error;
+    }
+  }
+
+  async resetPassword(token: string, password: string): Promise<void> {
+    const tokenHash = createHash('sha256').update(token).digest('hex');
+    const passwordHash = await hashPassword(password);
+    const didReset = await this.passwordResets.consume(tokenHash, passwordHash);
+    if (!didReset) {
+      throw new HttpError(400, 'This password reset link is invalid or has expired.');
+    }
   }
 }

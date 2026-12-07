@@ -207,7 +207,7 @@ export default function LoginScreen() {
 
           <Pressable
             accessibilityRole="link"
-            onPress={() => toast.info('Password reset is coming soon.')}
+            onPress={() => router.push('/(auth)/reset-password')}
             style={styles.forgotLink}
           >
             <Text style={styles.forgotText}>Forgot password?</Text>
