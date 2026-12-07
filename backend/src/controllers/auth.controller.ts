@@ -21,9 +21,21 @@ const forgotPasswordSchema = z.object({
   email: z.string().trim().toLowerCase().email('Enter a valid email address'),
 });
 
+const verifyResetCodeSchema = z.object({
+  email: z.string().trim().toLowerCase().email('Enter a valid email address'),
+  code: z.string().regex(/^\d{6}$/, 'Enter the 6-digit verification code'),
+});
+
 const resetPasswordSchema = z.object({
-  token: z.string().regex(/^[a-f0-9]{64}$/i, 'Enter a valid password reset token'),
-  password: z.string().min(6, 'Password must be at least 6 characters').max(72, 'Password is too long'),
+  resetToken: z.string().regex(/^[a-f0-9]{64}$/i, 'Verify your email before resetting your password'),
+  password: z
+    .string()
+    .min(8, 'Password must be at least 8 characters')
+    .max(72, 'Password is too long')
+    .regex(
+      /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9\s])\S+$/,
+      'Use uppercase and lowercase letters, a number, and a symbol',
+    ),
 });
 
 const authService = new AuthService();
@@ -44,12 +56,17 @@ router.post('/login', asyncHandler(async (req, res) => {
 router.post('/forgot-password', asyncHandler(async (req, res) => {
   const input = forgotPasswordSchema.parse(req.body ?? {});
   await authService.requestPasswordReset(input.email);
-  res.json({ message: 'If an account exists for that email, a reset link has been sent.' });
+  res.json({ message: 'If an account exists for that email, a verification code has been sent.' });
+}));
+
+router.post('/verify-reset-code', asyncHandler(async (req, res) => {
+  const input = verifyResetCodeSchema.parse(req.body ?? {});
+  res.json(await authService.verifyPasswordResetCode(input.email, input.code));
 }));
 
 router.post('/reset-password', asyncHandler(async (req, res) => {
   const input = resetPasswordSchema.parse(req.body ?? {});
-  await authService.resetPassword(input.token, input.password);
+  await authService.resetPassword(input.resetToken, input.password);
   res.json({ message: 'Your password has been reset. You can now sign in.' });
 }));
 

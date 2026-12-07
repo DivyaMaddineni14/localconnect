@@ -11,7 +11,8 @@ Express, TypeScript and PostgreSQL.
 | POST   | `/api/auth/register` | -    | `{ name, email, password, role? }`     | `{ user, token }`     |
 | POST   | `/api/auth/login`    | -    | `{ email, password }`                  | `{ user, token }`     |
 | POST   | `/api/auth/forgot-password` | - | `{ email }` | Generic confirmation message |
-| POST   | `/api/auth/reset-password` | - | `{ token, password }` | Password reset confirmation |
+| POST   | `/api/auth/verify-reset-code` | - | `{ email, code }` | `{ resetToken }` |
+| POST   | `/api/auth/reset-password` | - | `{ resetToken, password }` | Password reset confirmation |
 | GET    | `/api/auth/me`       | JWT  | -                                      | `{ user }`            |
 | POST   | `/api/auth/logout`   | -    | -                                      | `{ success: true }`   |
 
@@ -19,13 +20,13 @@ Express, TypeScript and PostgreSQL.
 `{ message, errors?: [{ field, message }] }` with a matching HTTP status
 (`400` validation, `401` bad credentials, `409` duplicate email, `500` unexpected).
 
-Password reset links are sent over SMTP and expire after one hour. Configure
-`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, and `SMTP_FROM` in the
-backend `.env`; `SMTP_SECURE=true` enables implicit TLS. The reset email opens
-`PASSWORD_RESET_URL` (defaults to `localconnect://reset-password`) with the
-single-use token in its query string. The API stores only a hash of the token and
-returns the same confirmation for known and unknown email addresses. If SMTP is
-not configured, the forgot-password endpoint responds with HTTP 503.
+Password reset codes are sent over SMTP and expire after 10 minutes. Codes are
+single-use, limited to five verification attempts, and can be resent once per
+minute. After OTP verification, the API issues a short-lived reset token used by
+the reset-password endpoint. Configure `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`,
+`SMTP_PASSWORD`, and `SMTP_FROM` in the backend `.env`; `SMTP_SECURE=true`
+enables implicit TLS. The API stores only code/token hashes and returns the same
+confirmation for known and unknown email addresses.
 
 ## Project structure
 

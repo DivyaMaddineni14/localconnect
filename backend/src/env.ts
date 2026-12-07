@@ -39,7 +39,6 @@ export const env = {
   jwtSecret: readString('JWT_SECRET'),
   jwtExpiresIn: process.env.JWT_EXPIRES_IN ?? '7d',
   corsOrigin: process.env.CORS_ORIGIN ?? '*',
-  passwordResetUrl: process.env.PASSWORD_RESET_URL?.trim() || 'localconnect://reset-password',
   smtp: (() => {
     const host = process.env.SMTP_HOST?.trim();
     const port = process.env.SMTP_PORT?.trim();

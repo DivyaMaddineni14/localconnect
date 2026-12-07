@@ -1,6 +1,6 @@
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
-import { createHash, randomBytes } from 'node:crypto';
+import { createHash, createHmac, randomBytes, randomInt } from 'node:crypto';
 import { env } from '../env';
 import { HttpError, isUniqueViolation } from '../http';
 import { PasswordResetRepository } from '../repositories/password-reset.repository';
@@ -13,9 +13,14 @@ import type {
   RegisterInput,
 } from '../types';
 import { toPublicUser } from '../types';
-import { sendPasswordResetEmail } from './password-reset-mailer';
+import { sendPasswordResetCode } from './password-reset-mailer';
 
 const SALT_ROUNDS = 10;
+const RESET_CODE_LENGTH = 6;
+const RESET_CODE_EXPIRY_MS = 10 * 60 * 1000;
+const RESET_CODE_RESEND_COOLDOWN_SECONDS = 60;
+const RESET_CODE_MAX_ATTEMPTS = 5;
+const RESET_TOKEN_EXPIRY_MS = 10 * 60 * 1000;
 
 function hashPassword(password: string): Promise<string> {
   return bcrypt.hash(password, SALT_ROUNDS);
@@ -23,6 +28,10 @@ function hashPassword(password: string): Promise<string> {
 
 function verifyPassword(password: string, passwordHash: string): Promise<boolean> {
   return bcrypt.compare(password, passwordHash);
+}
+
+function hashResetCode(userId: string, code: string): string {
+  return createHmac('sha256', env.jwtSecret).update(`${userId}:${code}`).digest('hex');
 }
 
 function signAccessToken(payload: AccessTokenPayload): string {
@@ -111,25 +120,55 @@ export class AuthService {
     const row = await this.users.findByEmail(email);
     if (!row) return;
 
-    const token = randomBytes(32).toString('hex');
-    const tokenHash = createHash('sha256').update(token).digest('hex');
-    const expiresAt = new Date(Date.now() + 60 * 60 * 1000);
+    const code = randomInt(0, 10 ** RESET_CODE_LENGTH).toString().padStart(RESET_CODE_LENGTH, '0');
+    const codeHash = hashResetCode(row.id, code);
+    const expiresAt = new Date(Date.now() + RESET_CODE_EXPIRY_MS);
+    const shouldSend = await this.passwordResets.issueCode(
+      row.id,
+      codeHash,
+      expiresAt,
+      RESET_CODE_RESEND_COOLDOWN_SECONDS,
+    );
+    if (!shouldSend) return;
 
-    await this.passwordResets.createOrReplace(row.id, tokenHash, expiresAt);
     try {
-      await sendPasswordResetEmail(row.email, token);
+      await sendPasswordResetCode(row.email, code);
     } catch (error) {
-      await this.passwordResets.deleteByHash(tokenHash);
+      await this.passwordResets.deleteByHash(codeHash);
       throw error;
     }
   }
 
-  async resetPassword(token: string, password: string): Promise<void> {
-    const tokenHash = createHash('sha256').update(token).digest('hex');
+  async verifyPasswordResetCode(
+    email: string,
+    code: string,
+  ): Promise<{ resetToken: string }> {
+    const row = await this.users.findByEmail(email);
+    if (!row) {
+      throw new HttpError(400, 'The verification code is invalid or has expired.');
+    }
+
+    const resetToken = randomBytes(32).toString('hex');
+    const resetTokenHash = createHash('sha256').update(resetToken).digest('hex');
+    const verified = await this.passwordResets.verifyCode(
+      row.id,
+      hashResetCode(row.id, code),
+      resetTokenHash,
+      new Date(Date.now() + RESET_TOKEN_EXPIRY_MS),
+      RESET_CODE_MAX_ATTEMPTS,
+    );
+    if (!verified) {
+      throw new HttpError(400, 'The verification code is invalid or has expired.');
+    }
+    return { resetToken };
+  }
+
+  async resetPassword(resetToken: string, password: string): Promise<void> {
+    const resetTokenHash = createHash('sha256').update(resetToken).digest('hex');
     const passwordHash = await hashPassword(password);
-    const didReset = await this.passwordResets.consume(tokenHash, passwordHash);
+    const didReset = await this.passwordResets.consume(resetTokenHash, passwordHash);
     if (!didReset) {
-      throw new HttpError(400, 'This password reset link is invalid or has expired.');
+      throw new HttpError(400, 'The verification session is invalid or has expired. Request a new code.');
     }
   }
 }

@@ -1,19 +1,10 @@
 import * as nodeTls from 'node:tls';
 import { env } from '../env';
 
-export async function sendPasswordResetEmail(email: string, token: string): Promise<void> {
+export async function sendPasswordResetCode(email: string, code: string): Promise<void> {
   if (!env.smtp) {
     throw new Error('Password reset email is not configured.');
   }
-
-  const resetUrl = new URL(env.passwordResetUrl);
-  resetUrl.searchParams.set('token', token);
-  const resetLink = resetUrl.toString();
-  const htmlResetLink = resetLink
-    .replace(/&/g, '&amp;')
-    .replace(/"/g, '&quot;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;');
 
   const { SMTPClient } = await import('emailjs');
   const systemCa =
@@ -34,11 +25,11 @@ export async function sendPasswordResetEmail(email: string, token: string): Prom
     await client.sendAsync({
       from: env.smtp.from,
       to: email,
-      subject: 'Reset your LocalConnect password',
-      text: `Use this link to reset your LocalConnect password. It expires in 1 hour:\n\n${resetLink}\n\nIf you did not request this, you can ignore this email.`,
+      subject: 'Your LocalConnect password reset code',
+      text: `Your LocalConnect password reset code is ${code}. It expires in 10 minutes. If you did not request this, you can ignore this email.`,
       attachment: [
         {
-          data: `<p>Use the link below to reset your LocalConnect password. It expires in 1 hour.</p><p><a href="${htmlResetLink}">Reset password</a></p><p>If the button does not work, copy this link into your browser or open it on a device with LocalConnect installed:</p><p>${htmlResetLink}</p><p>If you did not request this, you can ignore this email.</p>`,
+          data: `<p>Your LocalConnect password reset code is:</p><p style="font-size:28px;font-weight:700;letter-spacing:8px">${code}</p><p>This code expires in 10 minutes. If you did not request this, you can ignore this email.</p>`,
           alternative: true,
           type: 'text/html',
         },
