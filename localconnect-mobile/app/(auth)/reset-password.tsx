@@ -18,6 +18,7 @@ import {
   verifyPasswordResetCode,
 } from '@/features/auth/api';
 import { getApiErrorMessage } from '@/services/api';
+import { toast } from '@/store/toast-store';
 import { colors, radius, spacing, type } from '@/theme';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -66,6 +67,7 @@ export default function ResetPasswordScreen() {
       setCode('');
       setResendCountdown(RESEND_SECONDS);
       setStep('verify');
+      toast.success('If your account exists, a verification code is on its way.');
     } catch (requestError) {
       setError(
         getApiErrorMessage(requestError, 'Unable to send a verification code. Please try again.'),
@@ -87,6 +89,7 @@ export default function ResetPasswordScreen() {
       const verifiedResetToken = await verifyPasswordResetCode(email, code);
       setResetToken(verifiedResetToken);
       setStep('password');
+      toast.success('Email verified. Create your new password.');
     } catch (verifyError) {
       setError(getApiErrorMessage(verifyError, 'The code is invalid or has expired.'));
     } finally {
@@ -103,6 +106,7 @@ export default function ResetPasswordScreen() {
       await requestPasswordReset(email);
       setCode('');
       setResendCountdown(RESEND_SECONDS);
+      toast.success('A new verification code has been sent.');
     } catch (requestError) {
       setError(getApiErrorMessage(requestError, 'Unable to resend the code. Please try again.'));
     } finally {
@@ -125,6 +129,7 @@ export default function ResetPasswordScreen() {
     try {
       await resetPassword(resetToken, password);
       setStep('success');
+      toast.success('Your password has been reset successfully.');
     } catch (resetError) {
       setError(getApiErrorMessage(resetError, 'Unable to reset your password. Please try again.'));
     } finally {
@@ -159,6 +164,7 @@ export default function ResetPasswordScreen() {
     resendCountdown > 0
       ? `Resend code in ${String(Math.floor(resendCountdown / 60)).padStart(2, '0')}:${String(resendCountdown % 60).padStart(2, '0')}`
       : 'Resend OTP';
+  const stepNames = ['EMAIL', 'VERIFY', 'PASSWORD', 'DONE'];
 
   return (
     <View style={styles.root}>
@@ -180,6 +186,23 @@ export default function ResetPasswordScreen() {
             <Ionicons name="arrow-back" size={24} color={colors.text} />
           </Pressable>
 
+          <View
+            accessibilityRole="progressbar"
+            accessibilityLabel={`Step ${stepNumber} of 4`}
+            accessibilityValue={{ min: 1, max: 4, now: stepNumber }}
+            style={styles.progress}
+          >
+            {stepNames.map((name, index) => (
+              <View
+                key={name}
+                style={[
+                  styles.progressSegment,
+                  index < stepNumber && styles.progressSegmentActive,
+                ]}
+              />
+            ))}
+          </View>
+
           <View style={styles.header}>
             <View style={[styles.icon, step === 'success' && styles.successIcon]}>
               <Ionicons
@@ -196,7 +219,10 @@ export default function ResetPasswordScreen() {
                 color={step === 'success' ? colors.success : colors.brand}
               />
             </View>
-            <Text style={styles.stepLabel}>STEP {stepNumber} OF 4</Text>
+            <Text style={styles.stepLabel}>
+              STEP {stepNumber} OF 4{' '}
+              <Text style={styles.stepName}>· {stepNames[stepNumber - 1]}</Text>
+            </Text>
             <Text style={styles.title}>
               {step === 'email'
                 ? 'Forgot password?'
@@ -401,8 +427,17 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   scroll: { flexGrow: 1, padding: spacing.xl, gap: spacing.lg },
   backButton: { alignSelf: 'flex-start' },
+  progress: { flexDirection: 'row', gap: spacing.xs, marginTop: spacing.sm },
+  progressSegment: {
+    flex: 1,
+    height: 4,
+    borderRadius: radius.full,
+    backgroundColor: colors.border,
+  },
+  progressSegmentActive: { backgroundColor: colors.brand },
   header: { gap: spacing.sm, marginTop: spacing.xl, marginBottom: spacing.md },
   stepLabel: { color: colors.brand, fontSize: 12, fontWeight: '700', letterSpacing: 1 },
+  stepName: { color: colors.textMuted, fontWeight: '600' },
   icon: {
     width: 60,
     height: 60,
