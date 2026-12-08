@@ -3,6 +3,8 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { FeaturedProvider } from './home-catalog';
 import { colors, radius, spacing } from '@/theme';
 
+const ACCENT = '#EF741D';
+
 export function FeaturedProviderCard({
   provider,
   onBook,
@@ -71,7 +73,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: '#1D2935',
+    backgroundColor: ACCENT,
     borderRadius: radius.md,
   },
   bookText: { color: '#FFFFFF', fontSize: 12, fontWeight: '700' },

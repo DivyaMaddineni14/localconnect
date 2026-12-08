@@ -7,6 +7,9 @@ export interface AuthUser {
   email: string;
   role: UserRole;
   createdAt?: string;
+  phoneNumber?: string;
+  gender?: string;
+  profileImageUrl?: string;
 }
 
 /** Successful response of POST /auth/login and POST /auth/register. */

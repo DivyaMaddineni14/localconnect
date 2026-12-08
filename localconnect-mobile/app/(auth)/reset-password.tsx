@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
+import { useLocalSearchParams } from 'expo-router';
 import {
   KeyboardAvoidingView,
   Platform,
@@ -31,8 +32,10 @@ const STRONG_PASSWORD_PATTERN =
 type ResetStep = 'email' | 'verify' | 'password' | 'success';
 
 export default function ResetPasswordScreen() {
+  const params = useLocalSearchParams<{ email?: string; returnTo?: string }>();
+  const returnToProfile = params.returnTo === 'profile';
   const [step, setStep] = useState<ResetStep>('email');
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState(typeof params.email === 'string' ? params.email : '');
   const [code, setCode] = useState('');
   const [resetToken, setResetToken] = useState('');
   const [password, setPassword] = useState('');
@@ -51,6 +54,10 @@ export default function ResetPasswordScreen() {
     }, 1000);
     return () => clearTimeout(timer);
   }, [resendCountdown, step]);
+
+  useEffect(() => {
+    if (typeof params.email === 'string') setEmail(params.email);
+  }, [params.email]);
 
   async function handleSendCode() {
     const normalizedEmail = email.trim().toLowerCase();
@@ -153,7 +160,7 @@ export default function ResetPasswordScreen() {
 
   function handleBack() {
     if (step === 'email' || step === 'success') {
-      router.replace('/(auth)/login');
+      router.replace(returnToProfile ? '/(protected)/profile/account-settings' : '/(auth)/login');
       return;
     }
     changeEmail();
@@ -225,7 +232,7 @@ export default function ResetPasswordScreen() {
             </Text>
             <Text style={styles.title}>
               {step === 'email'
-                ? 'Forgot password?'
+                ? returnToProfile ? 'Change password' : 'Forgot password?'
                 : step === 'verify'
                   ? 'Verify your email'
                   : step === 'password'
@@ -387,8 +394,8 @@ export default function ResetPasswordScreen() {
 
           {step === 'success' ? (
             <Button
-              title="Back to Login"
-              onPress={() => router.replace('/(auth)/login')}
+              title={returnToProfile ? 'Back to Settings' : 'Back to Login'}
+              onPress={() => router.replace(returnToProfile ? '/(protected)/profile/account-settings' : '/(auth)/login')}
               style={styles.submitButton}
             />
           ) : (
@@ -410,10 +417,10 @@ export default function ResetPasswordScreen() {
           {step !== 'success' ? (
             <Pressable
               accessibilityRole="link"
-              onPress={() => router.replace('/(auth)/login')}
+              onPress={() => router.replace(returnToProfile ? '/(protected)/profile/account-settings' : '/(auth)/login')}
               style={styles.loginLink}
             >
-              <Text style={styles.loginText}>Back to Login</Text>
+              <Text style={styles.loginText}>{returnToProfile ? 'Back to Settings' : 'Back to Login'}</Text>
             </Pressable>
           ) : null}
         </ScrollView>

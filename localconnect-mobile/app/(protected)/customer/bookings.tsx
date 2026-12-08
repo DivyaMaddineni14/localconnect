@@ -1,64 +1,23 @@
 import { useState } from 'react';
-import type { ComponentProps } from 'react';
 import { Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
 import { Screen } from '@/components/common/Screen';
 import { Card } from '@/components/common/Card';
 import { colors, radius, spacing } from '@/theme';
+import { useCustomerBookings, type BookingStatus, type CustomerBooking } from '@/features/customer/customer-bookings';
+
+const ACCENT = '#EF741D';
 
 type Tab = 'All' | 'Pending' | 'Upcoming' | 'Completed';
-type BookingStatus = 'Confirmed' | 'Pending' | 'Completed';
-
-type Booking = {
-  id: string;
-  service: string;
-  icon: ComponentProps<typeof Ionicons>['name'];
-  tint: string;
-  status: BookingStatus;
-  schedule: string;
-  provider: string;
-  price: number;
-};
 
 const TABS: Tab[] = ['All', 'Pending', 'Upcoming', 'Completed'];
-
-const BOOKINGS: Booking[] = [
-  {
-    id: 'LC-1028',
-    service: 'AC service',
-    icon: 'snow',
-    tint: '#0ea5e9',
-    status: 'Confirmed',
-    schedule: 'Today, 2:30 PM',
-    provider: 'Bright Electrical',
-    price: 899,
-  },
-  {
-    id: 'LC-1021',
-    service: 'Plumbing',
-    icon: 'water',
-    tint: '#f59e0b',
-    status: 'Pending',
-    schedule: 'Tomorrow, 10:00 AM',
-    provider: 'Spark Plumbing',
-    price: 499,
-  },
-  {
-    id: 'LC-1018',
-    service: 'Fan installation',
-    icon: 'construct',
-    tint: '#64748b',
-    status: 'Completed',
-    schedule: '20 Nov',
-    provider: 'Ravi Home Experts',
-    price: 699,
-  },
-];
 
 const STATUS_STYLE: Record<BookingStatus, { bg: string; fg: string }> = {
   Confirmed: { bg: colors.successSoft, fg: colors.success },
   Pending: { bg: colors.warningSoft, fg: colors.warning },
   Completed: { bg: '#f1f5f9', fg: colors.textMuted },
+  Cancelled: { bg: colors.dangerSoft, fg: colors.danger },
 };
 
 const STATUS_STEPS = [
@@ -71,13 +30,14 @@ const STATUS_STEPS = [
 export default function CustomerBookingsScreen() {
   const [tab, setTab] = useState<Tab>('All');
   const [refreshing, setRefreshing] = useState(false);
+  const bookings = useCustomerBookings((state) => state.bookings);
 
   const onRefresh = () => {
     setRefreshing(true);
     setTimeout(() => setRefreshing(false), 900);
   };
 
-  const visible = BOOKINGS.filter((booking) => {
+  const visible = bookings.filter((booking) => {
     if (tab === 'All') return true;
     if (tab === 'Pending') return booking.status === 'Pending';
     if (tab === 'Upcoming') return booking.status === 'Confirmed';
@@ -92,8 +52,8 @@ export default function CustomerBookingsScreen() {
         <RefreshControl
           refreshing={refreshing}
           onRefresh={onRefresh}
-          tintColor={colors.brand}
-          colors={[colors.brand]}
+          tintColor={ACCENT}
+          colors={[ACCENT]}
         />
       }
     >
@@ -119,7 +79,7 @@ export default function CustomerBookingsScreen() {
 
       <View style={styles.list}>
         {visible.map((booking) => (
-          <BookingCard key={booking.id} booking={booking} />
+          <BookingCard key={booking.bookingId} booking={booking} />
         ))}
       </View>
 
@@ -129,7 +89,7 @@ export default function CustomerBookingsScreen() {
           {STATUS_STEPS.map((step, index) => (
             <View key={step.label} style={styles.stepWrap}>
               <View style={styles.step}>
-                <Ionicons name={step.icon} size={16} color={colors.brand} />
+                <Ionicons name={step.icon} size={16} color={ACCENT} />
                 <Text style={styles.stepLabel}>{step.label}</Text>
               </View>
               {index < STATUS_STEPS.length - 1 ? (
@@ -143,7 +103,8 @@ export default function CustomerBookingsScreen() {
   );
 }
 
-function BookingCard({ booking }: { booking: Booking }) {
+function BookingCard({ booking }: { booking: CustomerBooking }) {
+  const router = useRouter();
   const badge = STATUS_STYLE[booking.status];
 
   return (
@@ -154,7 +115,7 @@ function BookingCard({ booking }: { booking: Booking }) {
         </View>
         <View style={styles.serviceInfo}>
           <Text style={styles.serviceName} numberOfLines={1}>{booking.service}</Text>
-          <Text style={styles.bookingId}>{booking.id}</Text>
+          <Text style={styles.bookingId}>{booking.bookingId}</Text>
         </View>
         <View style={[styles.badge, { backgroundColor: badge.bg }]}>
           <Text style={[styles.badgeLabel, { color: badge.fg }]}>{booking.status}</Text>
@@ -169,10 +130,18 @@ function BookingCard({ booking }: { booking: Booking }) {
       </View>
 
       <View style={styles.bookingFooter}>
-        <Text style={styles.price}>₹{booking.price}</Text>
-        <Pressable accessibilityRole="button" style={styles.detailsLink}>
+        <Text style={styles.price}>₹{booking.totalPrice}</Text>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`View details for booking ${booking.bookingId}`}
+          onPress={() => router.push({
+            pathname: '/(protected)/customer-services/booking-details',
+            params: { bookingId: booking.bookingId },
+          })}
+          style={({ pressed }) => [styles.detailsLink, pressed && styles.tabPressed]}
+        >
           <Text style={styles.detailsText}>View details</Text>
-          <Ionicons name="chevron-forward" size={14} color={colors.brand} />
+          <Ionicons name="chevron-forward" size={14} color={ACCENT} />
         </Pressable>
       </View>
     </Card>
@@ -186,7 +155,7 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
     padding: spacing.xs,
     borderRadius: radius.full,
-    backgroundColor: '#eef2f7',
+    backgroundColor: '#F6F7F8',
   },
   tab: {
     flex: 1,
@@ -197,9 +166,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   tabActive: {
-    backgroundColor: colors.brand,
-    shadowColor: colors.brandDark,
-    shadowOpacity: 0.25,
+    backgroundColor: ACCENT,
+    shadowColor: ACCENT,
+    shadowOpacity: 0.2,
     shadowRadius: 6,
     shadowOffset: { width: 0, height: 2 },
     elevation: 2,
@@ -239,12 +208,12 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     marginTop: spacing.xs,
   },
-  price: { fontSize: 16, fontWeight: '800', color: colors.brand },
+  price: { fontSize: 16, fontWeight: '800', color: ACCENT },
   detailsLink: { flexDirection: 'row', alignItems: 'center', gap: 2 },
-  detailsText: { fontSize: 13, fontWeight: '700', color: colors.brand },
+  detailsText: { fontSize: 13, fontWeight: '700', color: ACCENT },
   statusCard: {
-    backgroundColor: '#eff6ff',
-    borderColor: '#dbeafe',
+    backgroundColor: '#FFF8F0',
+    borderColor: '#FCE6D5',
     gap: spacing.md,
   },
   statusTitle: { fontSize: 14, fontWeight: '700', color: colors.text },

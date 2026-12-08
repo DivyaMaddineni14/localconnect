@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Alert, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { Screen } from '@/components/common/Screen';
@@ -72,7 +72,7 @@ export default function CustomerHomeScreen() {
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Notifications, one unread"
-          onPress={() => Alert.alert('Notifications', 'You are all caught up on service updates.')}
+          onPress={() => router.push('/(protected)/notifications')}
           style={styles.bell}
         >
           <Ionicons name="notifications-outline" size={22} color={colors.text} />

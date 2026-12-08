@@ -27,6 +27,8 @@ export default function CustomerServiceDetailsScreen() {
     reviews?: string;
     tint?: string;
     imageUrl?: string;
+    providerName?: string;
+    serviceOptions?: string;
   }>();
   const addItem = useBookingCart((state) => state.addItem);
   const [selectedPackageId, setSelectedPackageId] = useState<string | null>(null);
@@ -68,6 +70,18 @@ export default function CustomerServiceDetailsScreen() {
     ];
   }, [category?.startingPrice]);
   const selectedPackage = packages.find((item) => item.id === selectedPackageId) ?? null;
+  const serviceOptions = useMemo(() => {
+    if (!params.serviceOptions) return category?.services ?? [];
+    try {
+      const parsed: unknown = JSON.parse(params.serviceOptions);
+      if (Array.isArray(parsed)) {
+        return parsed.filter((item): item is string => typeof item === 'string' && item.trim().length > 0);
+      }
+    } catch {
+      return category?.services ?? [];
+    }
+    return category?.services ?? [];
+  }, [category?.services, params.serviceOptions]);
 
   if (!category) {
     return (
@@ -167,6 +181,22 @@ export default function CustomerServiceDetailsScreen() {
             <Text style={styles.startingPrice}>Starting at ₹{service.startingPrice}</Text>
           </View>
           <Text style={styles.description}>{service.description}</Text>
+          {params.providerName ? (
+            <Text style={styles.providerName}>Provided by {params.providerName}</Text>
+          ) : null}
+          {serviceOptions.length ? (
+            <View style={styles.offeringSection}>
+              <Text style={styles.offeringHeading}>What this service offers</Text>
+              <View style={styles.offeringList}>
+                {serviceOptions.map((option) => (
+                  <View key={option} style={styles.offeringItem}>
+                    <Ionicons name="checkmark-circle-outline" size={15} color={ACCENT} />
+                    <Text style={styles.offeringText}>{option}</Text>
+                  </View>
+                ))}
+              </View>
+            </View>
+          ) : null}
           <View style={styles.ratingRow}>
             <Ionicons name="star" size={15} color="#E5A121" />
             <Text style={styles.rating}>{service.rating.toFixed(1)}</Text>
@@ -251,6 +281,12 @@ const styles = StyleSheet.create({
   serviceName: { flex: 1, color: colors.text, fontSize: 18, fontWeight: '800', letterSpacing: -0.3 },
   startingPrice: { color: ACCENT, fontSize: 12, fontWeight: '800', paddingTop: 3 },
   description: { color: colors.textMuted, fontSize: 12, lineHeight: 18 },
+  providerName: { color: colors.textMuted, fontSize: 11, fontWeight: '600' },
+  offeringSection: { gap: spacing.xs, paddingTop: spacing.xs },
+  offeringHeading: { color: colors.text, fontSize: 12, fontWeight: '800' },
+  offeringList: { gap: spacing.xs },
+  offeringItem: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+  offeringText: { flex: 1, color: colors.textMuted, fontSize: 11, lineHeight: 16 },
   ratingRow: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingTop: 2 },
   rating: { color: colors.text, fontSize: 12, fontWeight: '800' },
   reviews: { color: colors.textMuted, fontSize: 11 },

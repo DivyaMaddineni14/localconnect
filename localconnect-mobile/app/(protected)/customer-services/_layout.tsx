@@ -11,6 +11,7 @@ export default function CustomerServicesLayout() {
       <Stack.Screen name="offer-details" options={{ headerShown: false }} />
       <Stack.Screen name="request" options={{ title: 'Request booking' }} />
       <Stack.Screen name="booking" options={{ title: 'Booking details' }} />
+      <Stack.Screen name="booking-details" options={{ headerShown: false }} />
       <Stack.Screen name="bookings" options={{ title: 'Bookings' }} />
     </Stack>
   )

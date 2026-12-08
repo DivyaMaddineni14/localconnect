@@ -8,13 +8,21 @@ interface EmptyStateProps {
   icon: ComponentProps<typeof Ionicons>['name'];
   title: string;
   message: string;
+  accentColor?: string;
+  accentSoftColor?: string;
 }
 
-export function EmptyState({ icon, title, message }: EmptyStateProps) {
+export function EmptyState({
+  icon,
+  title,
+  message,
+  accentColor = colors.brand,
+  accentSoftColor = colors.brandSoft,
+}: EmptyStateProps) {
   return (
     <Card style={styles.card}>
-      <View style={styles.iconWrap}>
-        <Ionicons name={icon} size={28} color={colors.brand} />
+      <View style={[styles.iconWrap, { backgroundColor: accentSoftColor }]}>
+        <Ionicons name={icon} size={28} color={accentColor} />
       </View>
       <Text style={styles.title}>{title}</Text>
       <Text style={[type.muted, styles.message]}>{message}</Text>

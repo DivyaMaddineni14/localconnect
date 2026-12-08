@@ -11,6 +11,7 @@ interface AuthState {
   /** False until the stored session has been restored on app start. */
   isHydrated: boolean;
   setSession: (session: AuthSession) => Promise<void>;
+  updateUserLocally: (changes: Partial<Pick<AuthUser, 'name' | 'email' | 'phoneNumber' | 'gender' | 'profileImageUrl'>>) => void;
   hydrate: () => Promise<void>;
   logout: () => Promise<void>;
 }
@@ -23,6 +24,10 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     await saveToken(token);
     set({ user, isHydrated: true });
   },
+
+  updateUserLocally: (changes) => set((state) => ({
+    user: state.user ? { ...state.user, ...changes } : null,
+  })),
 
   hydrate: async () => {
     if (get().isHydrated) return;

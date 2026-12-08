@@ -6,6 +6,8 @@ import { Card } from '@/components/common/Card';
 import { EmptyState } from '@/components/common/EmptyState';
 import { colors, radius, spacing } from '@/theme';
 
+const ACCENT = '#EF741D';
+
 type SavedProvider = {
   id: string;
   name: string;
@@ -66,8 +68,8 @@ export default function CustomerSavedScreen() {
         <RefreshControl
           refreshing={refreshing}
           onRefresh={onRefresh}
-          tintColor={colors.brand}
-          colors={[colors.brand]}
+          tintColor={ACCENT}
+          colors={[ACCENT]}
         />
       }
     >
@@ -76,6 +78,8 @@ export default function CustomerSavedScreen() {
           icon="heart-outline"
           title="No saved providers"
           message="Tap the heart on a provider to save them for later."
+          accentColor={ACCENT}
+          accentSoftColor="#FFF1E5"
         />
       ) : (
         providers.map((provider) => (
@@ -105,7 +109,7 @@ function SavedProviderCard({
   return (
     <Card style={styles.card}>
       <View style={styles.thumb}>
-        <Ionicons name="sparkles" size={22} color="#3b82f6" />
+        <Ionicons name="sparkles" size={22} color={ACCENT} />
       </View>
       <View style={styles.info}>
         <Text style={styles.name} numberOfLines={1}>{provider.name}</Text>
@@ -143,7 +147,7 @@ const styles = StyleSheet.create({
     width: 56,
     height: 56,
     borderRadius: radius.md,
-    backgroundColor: '#dbeafe',
+    backgroundColor: '#FFF1E5',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -153,7 +157,7 @@ const styles = StyleSheet.create({
   meta: { fontSize: 12, color: colors.textMuted },
   rating: { fontSize: 12, fontWeight: '600', color: colors.textMuted },
   dot: { fontSize: 12, color: colors.inactive },
-  from: { fontSize: 13, fontWeight: '700', color: colors.brand, marginTop: 2 },
+  from: { fontSize: 13, fontWeight: '700', color: ACCENT, marginTop: 2 },
   heart: { padding: spacing.xs },
   heartPressed: { transform: [{ scale: 0.85 }] },
   noteCard: { gap: spacing.xs, marginTop: spacing.sm },

@@ -7,6 +7,8 @@ import { Screen } from '@/components/common/Screen';
 import { colors, radius, spacing } from '@/theme';
 import { useAuthStore } from '@/store/auth-store';
 
+const ACCENT = '#EF741D';
+
 type NotificationItem = {
   id: number;
   icon: 'calendar' | 'shield-checkmark' | 'star' | 'wallet';
@@ -26,7 +28,7 @@ const INITIAL_NOTIFICATIONS: NotificationItem[] = [
     message: 'Bright Electrical accepted your AC service booking.',
     time: '10 min ago',
     unread: true,
-    tint: '#0ea5e9',
+    tint: ACCENT,
     category: 'Booking',
   },
   {
@@ -36,7 +38,7 @@ const INITIAL_NOTIFICATIONS: NotificationItem[] = [
     message: 'Your payment of ₹899 was processed successfully.',
     time: '2 hours ago',
     unread: true,
-    tint: '#22c55e',
+    tint: ACCENT,
     category: 'Payment',
   },
   {
@@ -46,7 +48,7 @@ const INITIAL_NOTIFICATIONS: NotificationItem[] = [
     message: 'How was your recent plumbing service?',
     time: 'Yesterday',
     unread: false,
-    tint: '#f59e0b',
+    tint: ACCENT,
     category: 'Review',
   },
   {
@@ -56,7 +58,7 @@ const INITIAL_NOTIFICATIONS: NotificationItem[] = [
     message: 'Your account details were updated successfully.',
     time: '3 days ago',
     unread: false,
-    tint: '#8b5cf6',
+    tint: ACCENT,
     category: 'Account',
   },
 ];
@@ -105,8 +107,8 @@ export default function NotificationsScreen() {
         <RefreshControl
           refreshing={refreshing}
           onRefresh={onRefresh}
-          tintColor={colors.brand}
-          colors={[colors.brand]}
+          tintColor={ACCENT}
+          colors={[ACCENT]}
         />
       }
     >
@@ -167,7 +169,7 @@ export default function NotificationsScreen() {
                   </View>
                   <View style={styles.detailsLink}>
                     <Text style={styles.detailsText}>View</Text>
-                    <Ionicons name="chevron-forward" size={14} color={colors.brand} />
+                    <Ionicons name="chevron-forward" size={14} color={ACCENT} />
                   </View>
                 </View>
               </View>
@@ -196,7 +198,7 @@ const styles = StyleSheet.create({
   },
   tabs: {
     flexDirection: 'row',
-    backgroundColor: '#eef2f7',
+    backgroundColor: '#F6F7F8',
     borderRadius: radius.full,
     padding: 3,
   },
@@ -205,11 +207,11 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.sm,
     borderRadius: radius.full,
   },
-  activeTab: { backgroundColor: colors.brand },
+  activeTab: { backgroundColor: ACCENT },
   tabText: { fontSize: 13, fontWeight: '700', color: colors.textMuted },
   activeTabText: { color: colors.surface },
   markRead: { paddingVertical: spacing.sm },
-  markReadText: { fontSize: 12, fontWeight: '700', color: colors.brand },
+  markReadText: { fontSize: 12, fontWeight: '700', color: ACCENT },
   pressed: { opacity: 0.7 },
   list: { gap: spacing.md },
   notificationCard: {
@@ -218,17 +220,17 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     padding: spacing.lg,
     borderRadius: radius.lg,
-    shadowColor: '#0f172a',
-    shadowOpacity: 0.08,
-    shadowRadius: 12,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 3,
+    shadowColor: '#18212B',
+    shadowOpacity: 0.06,
+    shadowRadius: 9,
+    shadowOffset: { width: 0, height: 3 },
+    elevation: 2,
   },
   unreadCard: {
-    borderColor: '#bfdbfe',
-    backgroundColor: '#f8fbff',
+    borderColor: '#F7C99F',
+    backgroundColor: '#FFFBF7',
     borderLeftWidth: 3,
-    borderLeftColor: colors.brand,
+    borderLeftColor: ACCENT,
   },
   iconWrap: {
     position: 'relative',
@@ -245,7 +247,7 @@ const styles = StyleSheet.create({
     width: 10,
     height: 10,
     borderRadius: 5,
-    backgroundColor: colors.brand,
+    backgroundColor: ACCENT,
     borderWidth: 2,
   },
   notificationContent: { flex: 1, gap: 4 },
@@ -257,7 +259,7 @@ const styles = StyleSheet.create({
   },
   notificationTitle: { flex: 1, fontSize: 15, fontWeight: '700', color: colors.text },
   newBadge: {
-    backgroundColor: colors.brandSoft,
+    backgroundColor: '#FFF1E5',
     borderRadius: radius.full,
     paddingHorizontal: spacing.sm,
     paddingVertical: 3,
@@ -266,7 +268,7 @@ const styles = StyleSheet.create({
     fontSize: 9,
     lineHeight: 12,
     fontWeight: '800',
-    color: colors.brand,
+    color: '#B95719',
     letterSpacing: 0.6,
   },
   message: { fontSize: 13, lineHeight: 19, color: colors.textMuted, marginBottom: spacing.xs },
@@ -281,7 +283,7 @@ const styles = StyleSheet.create({
   metaDot: { width: 3, height: 3, borderRadius: 2, backgroundColor: colors.inactive },
   time: { fontSize: 12, color: colors.inactive },
   detailsLink: { flexDirection: 'row', alignItems: 'center', gap: 2 },
-  detailsText: { fontSize: 12, fontWeight: '800', color: colors.brand },
+  detailsText: { fontSize: 12, fontWeight: '800', color: ACCENT },
   empty: {
     alignItems: 'center',
     justifyContent: 'center',
