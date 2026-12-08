@@ -43,6 +43,13 @@ export function useServiceCity(fallback = '') {
   return useSyncExternalStore(subscribe, getLocation, getLocation).city || fallback;
 }
 
+export function setServiceCity(city: string) {
+  const selectedCity = city.trim();
+  if (!selectedCity) return;
+  requestVersion += 1;
+  publish({ ...state, city: selectedCity, status: 'ready', error: undefined });
+}
+
 export function matchesCity(coverageCity: string, customerCity: string) {
   return coverageCity.trim().toLowerCase() === customerCity.trim().toLowerCase();
 }
@@ -237,7 +244,7 @@ export default function LocationPicker({ city }: { city: string }) {
                 <View style={pickerStyles.flex}>
                   <MapView
                     ref={map}
-                    style={StyleSheet.absoluteFillObject}
+                    style={StyleSheet.absoluteFill}
                     initialRegion={region}
                     onRegionChange={() => setMoving(true)}
                     onRegionChangeComplete={next => { setRegion(next); setMoving(false); }}
@@ -307,7 +314,7 @@ const pickerStyles = StyleSheet.create({
   icon: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', backgroundColor: '#F1EEFF', borderRadius: radius.md },
   change: { minHeight: 44, justifyContent: 'center', paddingHorizontal: spacing.sm, backgroundColor: '#F1EEFF', borderRadius: radius.md },
   changeText: { fontSize: 13, fontWeight: '700', color: colors.brand },
-  pinOverlay: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center' },
+  pinOverlay: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
   pin: { transform: [{ translateY: -21 }] },
   currentPosition: { position: 'absolute', right: spacing.md, bottom: spacing.md, backgroundColor: '#FFFFFF', borderRadius: radius.md, padding: 12, elevation: 3 },
   footer: { padding: spacing.md, gap: spacing.sm },

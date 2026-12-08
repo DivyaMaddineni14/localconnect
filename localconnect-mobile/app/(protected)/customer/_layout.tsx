@@ -12,7 +12,7 @@ export default function CustomerLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: colors.brand,
+        tabBarActiveTintColor: '#EF741D',
         tabBarInactiveTintColor: colors.inactive,
         tabBarButton: (props) => <TabBarButton {...props} />,
         tabBarHideOnKeyboard: true,
@@ -41,6 +41,7 @@ export default function CustomerLayout() {
           ),
         }}
       />
+      <Tabs.Screen name="search" options={{ href: null }} />
       <Tabs.Screen
         name="bookings"
         options={{
@@ -68,6 +69,10 @@ export default function CustomerLayout() {
           ),
         }}
       />
+      <Tabs.Screen name="service/[id]" options={{ href: null }} />
+      <Tabs.Screen name="categories" options={{ href: null }} />
+      <Tabs.Screen name="cart" options={{ href: null }} />
+      <Tabs.Screen name="provider/[id]" options={{ href: null }} />
     </Tabs>
   );
 }
