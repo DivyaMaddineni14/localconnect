@@ -354,6 +354,7 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     marginTop: spacing.xs,
   },
+  serviceGroups: { gap: spacing.sm },
   providerList: { gap: spacing.md, paddingVertical: 3, paddingRight: spacing.sm },
   trustNote: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, marginTop: spacing.sm, marginBottom: spacing.md },
   trustText: { color: colors.textMuted, fontSize: 11, fontWeight: '600' },
