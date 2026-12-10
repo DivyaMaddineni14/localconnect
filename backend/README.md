@@ -17,7 +17,9 @@ Express, TypeScript and PostgreSQL.
 | POST   | `/api/auth/logout`   | -    | -                                      | `{ success: true }`   |
 | GET    | `/api/provider/services` | Provider JWT | - | `{ services }` |
 | POST   | `/api/provider/services` | Provider JWT | Provider service fields | `{ service }` |
+| PATCH  | `/api/provider/services/:id` | Provider JWT | Updated provider service fields | `{ service }` |
 | PATCH  | `/api/provider/services/:id/status` | Provider JWT | `{ status: "published" \| "paused" }` | `{ service }` |
+| DELETE | `/api/provider/services/:id` | Provider JWT | - | `204 No Content` |
 
 `role` is `CUSTOMER` (default) or `PROVIDER`. Errors are returned as
 `{ message, errors?: [{ field, message }] }` with a matching HTTP status

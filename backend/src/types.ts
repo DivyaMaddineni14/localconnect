@@ -78,6 +78,8 @@ export interface CreateProviderServiceInput {
   status: 'draft' | 'published';
 }
 
+export type UpdateProviderServiceInput = Omit<CreateProviderServiceInput, 'status'>;
+
 export interface ProviderService extends Omit<CreateProviderServiceInput, 'status'> {
   id: string;
   status: ProviderServiceStatus;

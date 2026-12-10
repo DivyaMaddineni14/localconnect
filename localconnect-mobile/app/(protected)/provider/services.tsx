@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Screen } from '@/components/common/Screen';
 import { Card } from '@/components/common/Card';
-import { fetchProviderServices, updateProviderServiceStatus } from '@/features/provider/api';
+import { deleteProviderService, fetchProviderServices, updateProviderServiceStatus } from '@/features/provider/api';
 import { useProviderServiceStore } from '@/features/provider/service-store';
 import { getApiErrorMessage } from '@/services/api';
 import { colors, radius, spacing } from '@/theme';
@@ -14,9 +14,13 @@ export default function ProviderServicesScreen() {
   const services = useProviderServiceStore((state) => state.services);
   const setServices = useProviderServiceStore((state) => state.setServices);
   const updateService = useProviderServiceStore((state) => state.updateService);
+  const removeService = useProviderServiceStore((state) => state.removeService);
+  const beginEditing = useProviderServiceStore((state) => state.beginEditing);
+  const resetDraft = useProviderServiceStore((state) => state.resetDraft);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
 
   async function loadServices() {
     setLoading(true);
@@ -35,7 +39,7 @@ export default function ProviderServicesScreen() {
   }, []);
 
   async function toggleStatus(id: string, currentStatus: 'published' | 'paused') {
-    if (updatingId) return;
+    if (updatingId || deletingId) return;
     setUpdatingId(id);
     try {
       const service = await updateProviderServiceStatus(
@@ -50,12 +54,45 @@ export default function ProviderServicesScreen() {
     }
   }
 
+  function editService(service: (typeof services)[number]) {
+    beginEditing(service);
+    router.push('/(protected)/provider/create-service');
+  }
+
+  function confirmDelete(service: (typeof services)[number]) {
+    if (updatingId || deletingId) return;
+    Alert.alert(
+      'Delete service?',
+      `"${service.serviceName}" will be permanently deleted.`,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        { text: 'Delete', style: 'destructive', onPress: () => void deleteService(service.id) },
+      ],
+    );
+  }
+
+  async function deleteService(id: string) {
+    if (updatingId || deletingId) return;
+    setDeletingId(id);
+    try {
+      await deleteProviderService(id);
+      removeService(id);
+    } catch (error) {
+      Alert.alert('Unable to delete service', getApiErrorMessage(error));
+    } finally {
+      setDeletingId(null);
+    }
+  }
+
   return (
     <Screen title="My Services" subtitle="Manage the services customers can book.">
       <Pressable
         accessibilityRole="button"
         accessibilityLabel="Add service"
-        onPress={() => router.push('/(protected)/provider/create-service')}
+        onPress={() => {
+          resetDraft();
+          router.push('/(protected)/provider/create-service');
+        }}
         style={({ pressed }) => [styles.addButton, pressed && styles.pressed]}
       >
         <Ionicons name="add" size={21} color={colors.surface} />
@@ -87,15 +124,7 @@ export default function ProviderServicesScreen() {
           const interactive = service.status !== 'draft';
           return (
             <Card key={service.id} style={styles.serviceCard}>
-              <Pressable
-                accessibilityRole={interactive ? 'button' : undefined}
-                accessibilityLabel={`${service.serviceName}, ${service.status}${interactive ? '. Tap to toggle active status.' : ''}`}
-                disabled={!interactive || updatingId !== null}
-                onPress={() => {
-                  if (service.status !== 'draft') void toggleStatus(service.id, service.status);
-                }}
-                style={({ pressed }) => [styles.serviceRow, pressed && styles.pressed]}
-              >
+              <View style={styles.serviceRow}>
                 {service.photoDataUrl ? (
                   <Image source={{ uri: service.photoDataUrl }} style={styles.servicePhoto} />
                 ) : (
@@ -112,12 +141,54 @@ export default function ProviderServicesScreen() {
                   </Text>
                   <Text style={styles.serviceArea} numberOfLines={1}>{service.serviceArea}</Text>
                 </View>
-                <View style={[styles.statusPill, isPublished ? styles.statusActive : styles.statusInactive]}>
-                  <Text style={[styles.statusLabel, { color: isPublished ? colors.success : colors.textMuted }]}>
-                    {updatingId === service.id ? 'Saving' : service.status === 'published' ? 'Active' : isPaused ? 'Paused' : 'Draft'}
-                  </Text>
+                <View style={styles.serviceRight}>
+                  <Pressable
+                    accessibilityRole={interactive ? 'button' : undefined}
+                    accessibilityLabel={interactive
+                      ? `Toggle ${service.serviceName} status, currently ${service.status}`
+                      : `${service.serviceName} is a draft`}
+                    disabled={!interactive || updatingId !== null || deletingId !== null}
+                    onPress={() => {
+                      if (service.status !== 'draft') void toggleStatus(service.id, service.status);
+                    }}
+                    style={({ pressed }) => [
+                      styles.statusPill,
+                      isPublished ? styles.statusActive : styles.statusInactive,
+                      pressed && styles.pressed,
+                    ]}
+                  >
+                    <Text style={[styles.statusLabel, { color: isPublished ? colors.success : colors.textMuted }]}>
+                      {updatingId === service.id
+                        ? 'Saving'
+                        : deletingId === service.id
+                          ? 'Deleting'
+                          : service.status === 'published' ? 'Active' : isPaused ? 'Paused' : 'Draft'}
+                    </Text>
+                  </Pressable>
+                  <View style={styles.actionIcons}>
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel={`Edit ${service.serviceName}`}
+                      disabled={updatingId !== null || deletingId !== null}
+                      onPress={() => editService(service)}
+                      style={({ pressed }) => [styles.iconButton, pressed && styles.pressed]}
+                    >
+                      <Ionicons name="create-outline" size={20} color={colors.brand} />
+                    </Pressable>
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel={`Delete ${service.serviceName}`}
+                      disabled={updatingId !== null || deletingId !== null}
+                      onPress={() => confirmDelete(service)}
+                      style={({ pressed }) => [styles.iconButton, pressed && styles.pressed]}
+                    >
+                      {deletingId === service.id
+                        ? <ActivityIndicator size="small" color={colors.danger} />
+                        : <Ionicons name="trash-outline" size={19} color={colors.danger} />}
+                    </Pressable>
+                  </View>
                 </View>
-              </Pressable>
+              </View>
             </Card>
           );
         })
@@ -154,6 +225,9 @@ const styles = StyleSheet.create({
   retryText: { color: colors.brand, fontSize: 14, fontWeight: '700' },
   serviceCard: { padding: spacing.md },
   serviceRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  serviceRight: { alignItems: 'flex-end', gap: spacing.sm },
+  actionIcons: { flexDirection: 'row', gap: spacing.sm },
+  iconButton: { width: 20, height: 20, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md },
   serviceIcon: {
     width: 52,
     height: 52,

@@ -5,7 +5,7 @@ import { ActivityIndicator, Alert, Modal, Pressable, StyleSheet, Text, View } fr
 import MapView from 'react-native-maps';
 import type { Region } from 'react-native-maps';
 import { Screen } from '@/components/common/Screen';
-import { createProviderService } from '@/features/provider/api';
+import { createProviderService, updateProviderService } from '@/features/provider/api';
 import { StepProgress } from '@/features/provider/StepProgress';
 import { useProviderServiceStore } from '@/features/provider/service-store';
 import { getApiErrorMessage } from '@/services/api';
@@ -23,8 +23,10 @@ const initialRegion: Region = {
 export default function CreateServiceAreaScreen() {
   const router = useRouter();
   const draft = useProviderServiceStore((state) => state.draft);
+  const editingServiceId = useProviderServiceStore((state) => state.editingServiceId);
   const updateDraft = useProviderServiceStore((state) => state.updateDraft);
   const addService = useProviderServiceStore((state) => state.addService);
+  const updateService = useProviderServiceStore((state) => state.updateService);
   const resetDraft = useProviderServiceStore((state) => state.resetDraft);
   const [mapOpen, setMapOpen] = useState(false);
   const [mapRegion, setMapRegion] = useState<Region>(() => ({
@@ -33,7 +35,7 @@ export default function CreateServiceAreaScreen() {
     longitude: draft.areaLongitude,
   }));
   const [timeChoice, setTimeChoice] = useState<'startTime' | 'endTime' | null>(null);
-  const [savingStatus, setSavingStatus] = useState<'draft' | 'published' | null>(null);
+  const [savingStatus, setSavingStatus] = useState<'draft' | 'published' | 'editing' | null>(null);
 
   function toggleDay(day: string) {
     const availableDays = draft.availableDays.includes(day)
@@ -57,14 +59,20 @@ export default function CreateServiceAreaScreen() {
       return;
     }
 
-    setSavingStatus(status);
+    setSavingStatus(editingServiceId ? 'editing' : status);
     try {
-      const service = await createProviderService({ ...draft, price: Number(draft.price), status });
-      addService(service);
+      const input = { ...draft, price: Number(draft.price) };
+      const service = editingServiceId
+        ? await updateProviderService(editingServiceId, input)
+        : await createProviderService({ ...input, status });
+      if (editingServiceId) updateService(service);
+      else addService(service);
       resetDraft();
       Alert.alert(
-        status === 'published' ? 'Service published' : 'Draft saved',
-        status === 'published' ? 'Your service is now available to customers.' : 'You can find this service in My Services.',
+        editingServiceId ? 'Changes saved' : status === 'published' ? 'Service published' : 'Draft saved',
+        editingServiceId
+          ? 'Your service has been updated.'
+          : status === 'published' ? 'Your service is now available to customers.' : 'You can find this service in My Services.',
         [{ text: 'Done', onPress: () => router.replace('/(protected)/provider/services') }],
       );
     } catch (error) {
@@ -86,7 +94,7 @@ export default function CreateServiceAreaScreen() {
 
   return (
     <Screen
-      title="Create service"
+      title={editingServiceId ? 'Edit service' : 'Create service'}
       showNotifications={false}
       onBackPress={() => router.back()}
       subtitle="Set where and when customers can book."
@@ -167,22 +175,35 @@ export default function CreateServiceAreaScreen() {
       </View>
 
       <View style={styles.actionRow}>
-        <Pressable
-          accessibilityRole="button"
-          disabled={savingStatus !== null}
-          onPress={() => void finish('draft')}
-          style={({ pressed }) => [styles.secondaryButton, pressed && styles.pressed]}
-        >
-          {savingStatus === 'draft' ? <ActivityIndicator color={colors.brand} /> : <Text style={styles.secondaryButtonText}>Save draft</Text>}
-        </Pressable>
-        <Pressable
-          accessibilityRole="button"
-          disabled={savingStatus !== null}
-          onPress={() => void finish('published')}
-          style={({ pressed }) => [styles.publishButton, pressed && styles.pressed]}
-        >
-          {savingStatus === 'published' ? <ActivityIndicator color={colors.surface} /> : <Text style={styles.publishButtonText}>Publish service</Text>}
-        </Pressable>
+        {editingServiceId ? (
+          <Pressable
+            accessibilityRole="button"
+            disabled={savingStatus !== null}
+            onPress={() => void finish('draft')}
+            style={({ pressed }) => [styles.publishButton, pressed && styles.pressed]}
+          >
+            {savingStatus === 'editing' ? <ActivityIndicator color={colors.surface} /> : <Text style={styles.publishButtonText}>Save changes</Text>}
+          </Pressable>
+        ) : (
+          <>
+            <Pressable
+              accessibilityRole="button"
+              disabled={savingStatus !== null}
+              onPress={() => void finish('draft')}
+              style={({ pressed }) => [styles.secondaryButton, pressed && styles.pressed]}
+            >
+              {savingStatus === 'draft' ? <ActivityIndicator color={colors.brand} /> : <Text style={styles.secondaryButtonText}>Save draft</Text>}
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              disabled={savingStatus !== null}
+              onPress={() => void finish('published')}
+              style={({ pressed }) => [styles.publishButton, pressed && styles.pressed]}
+            >
+              {savingStatus === 'published' ? <ActivityIndicator color={colors.surface} /> : <Text style={styles.publishButtonText}>Publish service</Text>}
+            </Pressable>
+          </>
+        )}
       </View>
 
       <Modal visible={timeChoice !== null} transparent animationType="fade" onRequestClose={() => setTimeChoice(null)}>

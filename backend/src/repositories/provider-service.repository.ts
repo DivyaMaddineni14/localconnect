@@ -1,5 +1,10 @@
 import { pool } from '../db';
-import type { CreateProviderServiceInput, ProviderService, ProviderServiceStatus } from '../types';
+import type {
+  CreateProviderServiceInput,
+  ProviderService,
+  ProviderServiceStatus,
+  UpdateProviderServiceInput,
+} from '../types';
 
 interface ProviderServiceRow {
   id: string;
@@ -117,5 +122,51 @@ export class ProviderServiceRepository {
       [serviceId, providerId, status],
     );
     return rows[0] ? toProviderService(rows[0]) : null;
+  }
+
+  async update(
+    providerId: string,
+    serviceId: string,
+    input: UpdateProviderServiceInput,
+  ): Promise<ProviderService | null> {
+    const { rows } = await pool.query<ProviderServiceRow>(
+      `UPDATE provider_services
+       SET category = $3, service_name = $4, description = $5, included_items = $6,
+           photo_data_url = $7, price_amount = $8, pricing_type = $9, duration = $10,
+           extra_charges = $11, service_area = $12, area_latitude = $13,
+           area_longitude = $14, radius_km = $15, available_days = $16,
+           start_time = $17, end_time = $18, updated_at = now()
+       WHERE id = $1 AND provider_id = $2
+       RETURNING ${SERVICE_COLUMNS}`,
+      [
+        serviceId,
+        providerId,
+        input.category,
+        input.serviceName,
+        input.description,
+        input.includedItems,
+        input.photoDataUrl,
+        input.price,
+        input.pricingType,
+        input.duration,
+        input.extraCharges,
+        input.serviceArea,
+        input.areaLatitude,
+        input.areaLongitude,
+        input.radiusKm,
+        input.availableDays,
+        input.startTime,
+        input.endTime,
+      ],
+    );
+    return rows[0] ? toProviderService(rows[0]) : null;
+  }
+
+  async delete(providerId: string, serviceId: string): Promise<boolean> {
+    const { rowCount } = await pool.query(
+      'DELETE FROM provider_services WHERE id = $1 AND provider_id = $2',
+      [serviceId, providerId],
+    );
+    return (rowCount ?? 0) > 0;
   }
 }

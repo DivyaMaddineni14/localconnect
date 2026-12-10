@@ -6,6 +6,7 @@ import type { ComponentProps } from 'react';
 import { Alert, Image, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getDemoCategories } from '@/features/customer/home-catalog';
+import { StepProgress } from '@/features/provider/StepProgress';
 import { useProviderServiceStore } from '@/features/provider/service-store';
 import { colors, radius, spacing } from '@/theme';
 
@@ -17,6 +18,7 @@ export default function CreateServiceDetailsScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const draft = useProviderServiceStore((state) => state.draft);
+  const editingServiceId = useProviderServiceStore((state) => state.editingServiceId);
   const updateDraft = useProviderServiceStore((state) => state.updateDraft);
   const [choice, setChoice] = useState<Choice>(null);
   const [pickingPhoto, setPickingPhoto] = useState(false);
@@ -106,29 +108,24 @@ export default function CreateServiceDetailsScreen() {
 
   return (
     <KeyboardAvoidingView
-      style={[styles.screen, { paddingTop: insets.top }]}
+      style={[styles.screen, { paddingTop: insets.top + spacing.lg }]}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
       <View style={styles.pageHeader}>
-        <View style={styles.brandRow}>
-          <View style={styles.brandMark}>
-            <Ionicons name="location" size={31} color={colors.brand} />
-          </View>
-          <Text style={styles.brandName}>LocalConnect</Text>
-        </View>
         <View style={styles.titleRow}>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Go back"
-            onPress={() => router.back()}
+            onPress={() => router.replace('/(protected)/provider/services')}
             hitSlop={8}
             style={styles.backButton}
           >
-            <Ionicons name="arrow-back" size={28} color={colors.text} />
+            <Ionicons name="chevron-back" size={22} color={colors.text} />
           </Pressable>
-          <Text style={styles.pageTitle}>Create service</Text>
-          <View style={styles.backButtonSpacer} />
+          <Text style={styles.pageTitle}>{editingServiceId ? 'Edit service' : 'Create service'}</Text>
         </View>
+        <Text style={styles.subtitle}>Add details and pricing for your service.</Text>
+        <StepProgress activeStep={1} />
       </View>
 
       <ScrollView
@@ -339,14 +336,21 @@ function ChoiceField({
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.surface },
-  pageHeader: { paddingHorizontal: spacing.lg },
-  brandRow: { height: 46, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm },
-  brandMark: { width: 34, height: 34, alignItems: 'center', justifyContent: 'center', borderRadius: radius.full, backgroundColor: colors.brandSoft },
-  brandName: { color: colors.text, fontSize: 22, fontWeight: '800', letterSpacing: -0.5 },
-  titleRow: { height: 56, flexDirection: 'row', alignItems: 'center' },
-  backButton: { width: 42, height: 44, justifyContent: 'center' },
-  backButtonSpacer: { width: 42 },
-  pageTitle: { flex: 1, color: colors.text, fontSize: 26, fontWeight: '800', textAlign: 'center' },
+  pageHeader: { paddingHorizontal: spacing.lg, gap: spacing.md },
+  titleRow: { flexDirection: 'row', alignItems: 'center' },
+  backButton: {
+    width: 42,
+    height: 42,
+    marginRight: spacing.sm,
+    borderRadius: radius.full,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  pageTitle: { flex: 1, color: colors.text, fontSize: 26, fontWeight: '700', letterSpacing: -0.5 },
+  subtitle: { marginTop: -spacing.xs, color: colors.textMuted, fontSize: 14, lineHeight: 20 },
   scroll: { flex: 1 },
   form: { gap: spacing.sm, paddingHorizontal: spacing.lg, paddingTop: spacing.xs, paddingBottom: spacing.md },
   sectionBanner: { minHeight: 50, flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingHorizontal: spacing.lg, borderRadius: radius.lg, backgroundColor: colors.brandSoft },
