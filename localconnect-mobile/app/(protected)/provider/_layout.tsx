@@ -68,6 +68,13 @@ export default function ProviderLayout() {
           ),
         }}
       />
+      <Tabs.Screen
+        name="create-service"
+        options={{
+          tabBarButton: () => null,
+          tabBarStyle: { display: 'none' },
+        }}
+      />
     </Tabs>
   );
 }

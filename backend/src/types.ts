@@ -55,6 +55,36 @@ export interface CreateUserInput {
   role: UserRole;
 }
 
+export type ProviderServiceStatus = 'draft' | 'published' | 'paused';
+export type ServicePricingType = 'starting' | 'fixed';
+
+export interface CreateProviderServiceInput {
+  category: string;
+  serviceName: string;
+  description: string;
+  includedItems: string;
+  photoDataUrl: string | null;
+  price: number;
+  pricingType: ServicePricingType;
+  duration: string;
+  extraCharges: string;
+  serviceArea: string;
+  areaLatitude: number;
+  areaLongitude: number;
+  radiusKm: number;
+  availableDays: string[];
+  startTime: string;
+  endTime: string;
+  status: 'draft' | 'published';
+}
+
+export interface ProviderService extends Omit<CreateProviderServiceInput, 'status'> {
+  id: string;
+  status: ProviderServiceStatus;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface AuthResult {
   user: PublicUser;
   token: string;

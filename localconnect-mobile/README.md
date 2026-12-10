@@ -28,6 +28,9 @@ npm run migrate
 npm run dev            # http://0.0.0.0:9004
 ```
 Endpoints: `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me`.
+Provider listings use `GET` and `POST /api/provider/services` and
+`PATCH /api/provider/services/:id/status`. Provider signup opens My Services;
+service drafts and published listings are stored in PostgreSQL.
 See `../backend/README.md` for details.
 
 ## Included

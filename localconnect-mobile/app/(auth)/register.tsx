@@ -80,7 +80,7 @@ export default function RegisterScreen() {
       );
       router.replace(
         session.user.role === 'PROVIDER'
-          ? '/(protected)/provider/dashboard'
+          ? '/(protected)/provider/services'
           : '/(protected)/customer/home',
       );
     } catch (registerError) {

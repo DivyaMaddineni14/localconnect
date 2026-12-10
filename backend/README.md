@@ -15,6 +15,9 @@ Express, TypeScript and PostgreSQL.
 | POST   | `/api/auth/reset-password` | - | `{ resetToken, password }` | Password reset confirmation |
 | GET    | `/api/auth/me`       | JWT  | -                                      | `{ user }`            |
 | POST   | `/api/auth/logout`   | -    | -                                      | `{ success: true }`   |
+| GET    | `/api/provider/services` | Provider JWT | - | `{ services }` |
+| POST   | `/api/provider/services` | Provider JWT | Provider service fields | `{ service }` |
+| PATCH  | `/api/provider/services/:id/status` | Provider JWT | `{ status: "published" \| "paused" }` | `{ service }` |
 
 `role` is `CUSTOMER` (default) or `PROVIDER`. Errors are returned as
 `{ message, errors?: [{ field, message }] }` with a matching HTTP status
@@ -52,13 +55,16 @@ backend/
    ├─ types.ts            # shared domain types
    ├─ controllers/        # routing only
    │  ├─ auth.controller.ts     # /api/auth routes + validation
+   │  ├─ provider-services.controller.ts
    │  └─ health.controller.ts   # /health route
    ├─ services/           # core logic
    │  ├─ auth.service.ts        # signup, login, current user
    │  ├─ health.service.ts      # health check
+   │  ├─ provider-services.service.ts
    │  └─ catlogdb.ts            # catalog of all tables (created at startup)
    ├─ repositories/       # data access (SQL)
    │  ├─ user.repository.ts
+   │  ├─ provider-service.repository.ts
    │  └─ password-reset.repository.ts
    └─ middleware/
       └─ auth.ts                # bearer-token guard
@@ -92,15 +98,16 @@ creates every table automatically on boot.
 
 ## Schema
 
-`src/services/catlogdb.ts` is the catalog of every table and creates them all at
-startup: `users`, `password_reset_tokens`, `providers`, `services`, `bookings`,
-`payments`, `saved_providers` and `notifications`, with foreign keys, check
-constraints and indexes. The DDL is idempotent (`IF NOT EXISTS`), so booting the
-app is always safe.
+`src/services/catlogdb.ts` creates the `users`, `password_reset_tokens`, and
+`provider_services` tables at startup. The provider-services table stores each
+listing's category, service name, description, inclusions, optional photo data
+URL, price and pricing type, duration, extra charges, service-area label and map
+coordinates/radius, available days, working hours, publication status, and
+timestamps. Listings belong to their provider's user row and are deleted when
+that account is deleted. The DDL is idempotent (`IF NOT EXISTS`).
 
-The authentication endpoints use `users` and `password_reset_tokens`; the
-remaining schema is ready for bookings, providers, services, payments and
-notifications.
+The authentication endpoints use `users` and `password_reset_tokens`; provider
+listing endpoints use `provider_services`.
 
 ## Quick check
 
