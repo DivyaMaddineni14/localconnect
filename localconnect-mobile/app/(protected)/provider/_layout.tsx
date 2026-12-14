@@ -60,19 +60,28 @@ export default function ProviderLayout() {
         }}
       />
       <Tabs.Screen
+        name="create-service"
+        options={{
+          tabBarButton: () => null,
+          tabBarItemStyle: { display: 'none' },
+          tabBarStyle: { display: 'none' },
+        }}
+      />
+      <Tabs.Screen
+        name="service/[id]"
+        options={{
+          tabBarButton: () => null,
+          tabBarItemStyle: { display: 'none' },
+          tabBarStyle: { display: 'none' },
+        }}
+      />
+      <Tabs.Screen
         name="profile"
         options={{
           title: 'Profile',
           tabBarIcon: ({ color, size, focused }) => (
             <TabBarIcon name="person" focused={focused} size={size} color={color as string} />
           ),
-        }}
-      />
-      <Tabs.Screen
-        name="create-service"
-        options={{
-          tabBarButton: () => null,
-          tabBarStyle: { display: 'none' },
         }}
       />
     </Tabs>

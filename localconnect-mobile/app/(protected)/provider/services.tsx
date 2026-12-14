@@ -125,22 +125,33 @@ export default function ProviderServicesScreen() {
           return (
             <Card key={service.id} style={styles.serviceCard}>
               <View style={styles.serviceRow}>
-                {service.photoDataUrl ? (
-                  <Image source={{ uri: service.photoDataUrl }} style={styles.servicePhoto} />
-                ) : (
-                  <View style={styles.serviceIcon}>
-                    <Ionicons name="sparkles" size={22} color={colors.brand} />
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`View details for ${service.serviceName}`}
+                  onPress={() => router.push({
+                    pathname: '/(protected)/provider/service/[id]',
+                    params: { id: service.id },
+                  })}
+                  style={({ pressed }) => [styles.serviceSummary, pressed && styles.pressed]}
+                >
+                  {service.photoDataUrls[0] ? (
+                    <Image source={{ uri: service.photoDataUrls[0] }} style={styles.servicePhoto} />
+                  ) : (
+                    <View style={styles.serviceIcon}>
+                      <Ionicons name="sparkles" size={22} color={colors.brand} />
+                    </View>
+                  )}
+                  <View style={styles.serviceContent}>
+                    <Text style={styles.serviceName}>{service.serviceName}</Text>
+                    <Text style={styles.serviceMeta}>
+                      {service.status === 'draft'
+                        ? 'Draft'
+                        : `${service.pricingType === 'starting' ? 'From' : 'Fixed'} ₹${service.price}`} · {service.duration}
+                    </Text>
+                    <Text style={styles.serviceArea} numberOfLines={1}>{service.serviceArea}</Text>
                   </View>
-                )}
-                <View style={styles.serviceContent}>
-                  <Text style={styles.serviceName}>{service.serviceName}</Text>
-                  <Text style={styles.serviceMeta}>
-                    {service.status === 'draft'
-                      ? 'Draft'
-                      : `${service.pricingType === 'starting' ? 'From' : 'Fixed'} ₹${service.price}`} · {service.duration}
-                  </Text>
-                  <Text style={styles.serviceArea} numberOfLines={1}>{service.serviceArea}</Text>
-                </View>
+                  <Ionicons name="chevron-forward" size={18} color={colors.inactive} />
+                </Pressable>
                 <View style={styles.serviceRight}>
                   <Pressable
                     accessibilityRole={interactive ? 'button' : undefined}
@@ -225,6 +236,7 @@ const styles = StyleSheet.create({
   retryText: { color: colors.brand, fontSize: 14, fontWeight: '700' },
   serviceCard: { padding: spacing.md },
   serviceRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  serviceSummary: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   serviceRight: { alignItems: 'flex-end', gap: spacing.sm },
   actionIcons: { flexDirection: 'row', gap: spacing.sm },
   iconButton: { width: 20, height: 20, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md },
