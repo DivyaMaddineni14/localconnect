@@ -95,8 +95,8 @@ export default function ServiceDetailsScreen() {
 
 const styles = StyleSheet.create({
   hero: {
-    backgroundColor: '#F1EEFF',
-    borderColor: '#E5DFFF',
+    backgroundColor: '#EEF2FF',
+    borderColor: '#E0E7FF',
     borderWidth: 1,
     borderRadius: radius.lg,
     padding: spacing.lg,
@@ -128,7 +128,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#F1EEFF',
+    backgroundColor: '#EEF2FF',
   },
   providerInfo: { flexGrow: 1, flexShrink: 1, minWidth: 112, gap: 3 },
   label: { color: colors.textMuted, fontSize: 13, fontWeight: '600' },
@@ -137,12 +137,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.xs,
-    backgroundColor: '#FFF4DB',
+    backgroundColor: '#EFF6FF',
     borderRadius: radius.md,
     paddingHorizontal: spacing.sm,
     paddingVertical: 6,
   },
-  ratingText: { color: '#854A00', fontSize: 14, fontWeight: '700' },
+  ratingText: { color: '#1E40AF', fontSize: 14, fontWeight: '700' },
   sectionTitle: { color: colors.text, fontSize: 18, fontWeight: '700' },
   descriptionCard: {
     flexDirection: 'row',

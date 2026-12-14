@@ -162,7 +162,7 @@ export default function CustomerHomeScreen() {
 
       {/* {usingDemoCatalog ? (
         <View style={styles.catalogNotice}>
-          <Ionicons name="information-circle-outline" size={17} color="#A55B21" />
+          <Ionicons name="information-circle-outline" size={17} color="#1E40AF" />
            <Text style={styles.catalogNoticeText}>
             Live catalog unavailable{error ? `: ${error}` : ''}. Showing sample services.
           </Text> 
@@ -267,12 +267,12 @@ export default function CustomerHomeScreen() {
   );
 }
 
-const ACCENT = '#EF741D';
+const ACCENT = '#2563EB';
 
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: spacing.xs },
   locationButton: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  locationPin: { width: 40, height: 40, borderRadius: radius.md, backgroundColor: '#FFF1E5', alignItems: 'center', justifyContent: 'center' },
+  locationPin: { width: 40, height: 40, borderRadius: radius.md, backgroundColor: '#EFF6FF', alignItems: 'center', justifyContent: 'center' },
   locationText: { gap: 2 },
   eyebrow: { color: colors.textMuted, fontSize: 9, fontWeight: '700', letterSpacing: 0.9 },
   locationTitle: { flexDirection: 'row', alignItems: 'center', gap: 5 },
@@ -311,7 +311,7 @@ const styles = StyleSheet.create({
     elevation: 8,
   },
   filterOption: { minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: spacing.md },
-  filterOptionPressed: { backgroundColor: '#FFF5EC' },
+  filterOptionPressed: { backgroundColor: '#EFF6FF' },
   filterOptionText: { color: colors.text, fontSize: 13, fontWeight: '600' },
   filterOptionSelected: { color: ACCENT, fontWeight: '700' },
   promo: {
@@ -320,24 +320,24 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     borderRadius: radius.xl,
-    backgroundColor: '#FFF0E3',
+    backgroundColor: '#EFF6FF',
     padding: spacing.lg,
     marginTop: spacing.xs,
   },
   promoCopy: { flex: 1, alignItems: 'flex-start', justifyContent: 'center', gap: 5, zIndex: 1 },
   offerTag: { backgroundColor: '#FFFFFFB8', borderRadius: radius.full, paddingHorizontal: 9, paddingVertical: 4 },
-  offerTagText: { color: '#B95719', fontSize: 9, fontWeight: '800', letterSpacing: 0.8 },
-  promoTitle: { color: '#412718', fontSize: 24, fontWeight: '800', letterSpacing: -0.5 },
-  promoSubtitle: { color: '#76533F', fontSize: 12, fontWeight: '500' },
+  offerTagText: { color: '#1D4ED8', fontSize: 9, fontWeight: '800', letterSpacing: 0.8 },
+  promoTitle: { color: '#172554', fontSize: 24, fontWeight: '800', letterSpacing: -0.5 },
+  promoSubtitle: { color: '#1E40AF', fontSize: 12, fontWeight: '500' },
   claimButton: { flexDirection: 'row', alignItems: 'center', gap: 7, backgroundColor: '#FFFFFF', borderRadius: radius.full, paddingHorizontal: 13, paddingVertical: 8, marginTop: 4 },
-  claimText: { color: '#D76116', fontSize: 11, fontWeight: '800' },
+  claimText: { color: '#1D4ED8', fontSize: 11, fontWeight: '800' },
   promoArt: { width: 114, alignItems: 'center', justifyContent: 'center', transform: [{ rotate: '-9deg' }] },
-  discountCircle: { width: 76, height: 76, borderRadius: radius.full, backgroundColor: '#F28A39', alignItems: 'center', justifyContent: 'center', borderWidth: 5, borderColor: '#FFD4B2' },
+  discountCircle: { width: 76, height: 76, borderRadius: radius.full, backgroundColor: '#3B82F6', alignItems: 'center', justifyContent: 'center', borderWidth: 5, borderColor: '#BFDBFE' },
   discountText: { position: 'absolute', top: 42, right: 5, color: '#FFFFFF', fontSize: 15, fontWeight: '900' },
-  offText: { position: 'absolute', bottom: 26, right: 12, color: '#A74914', fontSize: 13, fontWeight: '900', letterSpacing: 1.4 },
-  catalogNotice: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#FFF8F0', borderRadius: radius.md, paddingHorizontal: spacing.sm, paddingVertical: 7 },
-  catalogNoticeText: { flex: 1, color: '#80562E', fontSize: 10, lineHeight: 14 },
-  retryText: { color: '#C65A17', fontSize: 11, fontWeight: '800', paddingHorizontal: 3 },
+  offText: { position: 'absolute', bottom: 26, right: 12, color: '#1E40AF', fontSize: 13, fontWeight: '900', letterSpacing: 1.4 },
+  catalogNotice: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#EFF6FF', borderRadius: radius.md, paddingHorizontal: spacing.sm, paddingVertical: 7 },
+  catalogNoticeText: { flex: 1, color: '#1E40AF', fontSize: 10, lineHeight: 14 },
+  retryText: { color: '#1D4ED8', fontSize: 11, fontWeight: '800', paddingHorizontal: 3 },
   sectionHeader: {
     flexDirection: 'row',
     alignItems: 'center',

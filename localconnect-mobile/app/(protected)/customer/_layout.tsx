@@ -12,7 +12,7 @@ export default function CustomerLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: '#EF741D',
+        tabBarActiveTintColor: '#2563EB',
         tabBarInactiveTintColor: colors.inactive,
         tabBarButton: (props) => <TabBarButton {...props} />,
         tabBarHideOnKeyboard: true,

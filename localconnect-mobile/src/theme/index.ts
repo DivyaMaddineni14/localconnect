@@ -1,7 +1,7 @@
 export const colors = {
-  brand: '#4f46e5',
-  brandDark: '#4338ca',
-  brandSoft: '#eef2ff',
+  brand: '#2563eb',
+  brandDark: '#1d4ed8',
+  brandSoft: '#dbeafe',
   background: '#f8fafc',
   surface: '#ffffff',
   border: '#e2e8f0',

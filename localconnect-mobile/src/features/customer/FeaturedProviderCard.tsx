@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { FeaturedProvider } from './home-catalog';
 import { colors, radius, spacing } from '@/theme';
 
-const ACCENT = '#EF741D';
+const ACCENT = '#2563EB';
 
 export function FeaturedProviderCard({
   provider,
@@ -65,7 +65,7 @@ const styles = StyleSheet.create({
   name: { color: colors.text, fontSize: 14, fontWeight: '700' },
   category: { color: colors.textMuted, fontSize: 12 },
   priceRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  price: { color: '#E96C18', fontSize: 12, fontWeight: '700' },
+  price: { color: '#2563EB', fontSize: 12, fontWeight: '700' },
   distance: { color: colors.textMuted, fontSize: 11 },
   bookButton: {
     minHeight: 38,

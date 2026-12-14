@@ -28,7 +28,7 @@ export function ServicePackageCard({
       onPress={onPress}
       style={({ pressed }) => [styles.card, selected && styles.selected, pressed && styles.pressed]}
     >
-      <Ionicons name={item.icon} size={22} color={selected ? '#EF741D' : colors.textMuted} />
+      <Ionicons name={item.icon} size={22} color={selected ? '#2563EB' : colors.textMuted} />
       <Text numberOfLines={2} style={[styles.name, selected && styles.selectedText]}>{item.name}</Text>
       <Text style={[styles.price, selected && styles.selectedText]}>₹{item.price}</Text>
     </Pressable>
@@ -48,9 +48,9 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
   },
-  selected: { backgroundColor: '#FFF4E9', borderColor: '#F08A3C', borderWidth: 1.5 },
+  selected: { backgroundColor: '#EFF6FF', borderColor: '#3B82F6', borderWidth: 1.5 },
   name: { color: colors.textMuted, fontSize: 12, fontWeight: '600', textAlign: 'center', minHeight: 30 },
   price: { color: colors.text, fontSize: 14, fontWeight: '800' },
-  selectedText: { color: '#D95F10' },
+  selectedText: { color: '#2563EB' },
   pressed: { opacity: 0.75 },
 });

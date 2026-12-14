@@ -509,7 +509,7 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
     borderWidth: 1.5,
     borderStyle: 'dashed',
-    borderColor: '#C7C4F1',
+    borderColor: '#BFDBFE',
     borderRadius: radius.md,
     backgroundColor: colors.brandSoft,
   },

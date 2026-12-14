@@ -7,7 +7,7 @@ import { Card } from '@/components/common/Card';
 import { colors, radius, spacing } from '@/theme';
 import { useCustomerBookings, type BookingStatus, type CustomerBooking } from '@/features/customer/customer-bookings';
 
-const ACCENT = '#EF741D';
+const ACCENT = '#2563EB';
 
 type Tab = 'All' | 'Pending' | 'Upcoming' | 'Completed';
 
@@ -212,8 +212,8 @@ const styles = StyleSheet.create({
   detailsLink: { flexDirection: 'row', alignItems: 'center', gap: 2 },
   detailsText: { fontSize: 13, fontWeight: '700', color: ACCENT },
   statusCard: {
-    backgroundColor: '#FFF8F0',
-    borderColor: '#FCE6D5',
+    backgroundColor: '#EFF6FF',
+    borderColor: '#DBEAFE',
     gap: spacing.md,
   },
   statusTitle: { fontSize: 14, fontWeight: '700', color: colors.text },

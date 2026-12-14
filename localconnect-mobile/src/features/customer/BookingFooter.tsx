@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { colors, radius, spacing } from '@/theme';
 
-const ACCENT = '#EF741D';
+const ACCENT = '#2563EB';
 
 export function BookingFooter({
   total,

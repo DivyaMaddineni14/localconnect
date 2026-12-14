@@ -88,7 +88,7 @@ export default function CustomerFavoritesScreen() {
             ))}
           </View>
         ) : (
-          <EmptyState icon="heart-outline" title="No saved providers" message="Providers you save will appear here." accentColor={PROFILE_ACCENT} accentSoftColor="#FFF1E5" />
+          <EmptyState icon="heart-outline" title="No saved providers" message="Providers you save will appear here." accentColor={PROFILE_ACCENT} accentSoftColor="#EFF6FF" />
         )
       ) : services.length ? (
         <View style={styles.list}>
@@ -106,7 +106,7 @@ export default function CustomerFavoritesScreen() {
           ))}
         </View>
       ) : (
-        <EmptyState icon="heart-outline" title="No saved services" message="Services you save will appear here." accentColor={PROFILE_ACCENT} accentSoftColor="#FFF1E5" />
+        <EmptyState icon="heart-outline" title="No saved services" message="Services you save will appear here." accentColor={PROFILE_ACCENT} accentSoftColor="#EFF6FF" />
       )}
 
       <Modal
@@ -405,10 +405,10 @@ const styles = StyleSheet.create({
   dot: { color: colors.inactive, marginHorizontal: 2 },
   price: { color: PROFILE_ACCENT, fontSize: 12, fontWeight: '800' },
   providerCardTop: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
-  providerLike: { width: 34, height: 34, alignItems: 'center', justifyContent: 'center', borderRadius: radius.full, backgroundColor: '#FFF1E5' },
+  providerLike: { width: 34, height: 34, alignItems: 'center', justifyContent: 'center', borderRadius: radius.full, backgroundColor: '#EFF6FF' },
   cardActions: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border, paddingTop: spacing.sm },
-  viewButton: { flex: 1, minHeight: 40, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFF1E5', borderRadius: radius.md, paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
-  viewButtonText: { color: '#B95719', fontSize: 11, fontWeight: '700' },
+  viewButton: { flex: 1, minHeight: 40, alignItems: 'center', justifyContent: 'center', backgroundColor: '#EFF6FF', borderRadius: radius.md, paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
+  viewButtonText: { color: '#1D4ED8', fontSize: 11, fontWeight: '700' },
   providerBookButton: { flex: 1, minHeight: 40, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md, backgroundColor: PROFILE_ACCENT },
   serviceRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
   serviceImage: { width: 58, height: 58, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },

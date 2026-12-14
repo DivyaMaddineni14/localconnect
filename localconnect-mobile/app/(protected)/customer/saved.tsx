@@ -6,7 +6,7 @@ import { Card } from '@/components/common/Card';
 import { EmptyState } from '@/components/common/EmptyState';
 import { colors, radius, spacing } from '@/theme';
 
-const ACCENT = '#EF741D';
+const ACCENT = '#2563EB';
 
 type SavedProvider = {
   id: string;
@@ -79,7 +79,7 @@ export default function CustomerSavedScreen() {
           title="No saved providers"
           message="Tap the heart on a provider to save them for later."
           accentColor={ACCENT}
-          accentSoftColor="#FFF1E5"
+          accentSoftColor="#EFF6FF"
         />
       ) : (
         providers.map((provider) => (
@@ -147,7 +147,7 @@ const styles = StyleSheet.create({
     width: 56,
     height: 56,
     borderRadius: radius.md,
-    backgroundColor: '#FFF1E5',
+    backgroundColor: '#EFF6FF',
     alignItems: 'center',
     justifyContent: 'center',
   },

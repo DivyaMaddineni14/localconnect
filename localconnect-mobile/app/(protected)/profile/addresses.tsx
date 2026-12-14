@@ -98,7 +98,7 @@ export default function MyAddressesScreen() {
           title="No saved addresses"
           message="Add an address to make your next service booking easier."
           accentColor={PROFILE_ACCENT}
-          accentSoftColor="#FFF1E5"
+          accentSoftColor="#EFF6FF"
         />
       ) : (
         <View style={styles.list}>
@@ -216,8 +216,8 @@ const styles = StyleSheet.create({
   cardHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   kindWrap: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   kind: { color: colors.text, fontSize: 14, fontWeight: '800' },
-  defaultBadge: { backgroundColor: '#FFF1E5', borderRadius: radius.full, paddingHorizontal: spacing.sm, paddingVertical: 4 },
-  defaultText: { color: '#B95719', fontSize: 9, fontWeight: '800', letterSpacing: 0.5 },
+  defaultBadge: { backgroundColor: '#EFF6FF', borderRadius: radius.full, paddingHorizontal: spacing.sm, paddingVertical: 4 },
+  defaultText: { color: '#1D4ED8', fontSize: 9, fontWeight: '800', letterSpacing: 0.5 },
   fullAddress: { color: colors.text, fontSize: 13, lineHeight: 19, fontWeight: '600' },
   locality: { color: colors.textMuted, fontSize: 12 },
   actions: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: spacing.md, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border, paddingTop: spacing.sm },
@@ -234,12 +234,12 @@ const styles = StyleSheet.create({
   label: { color: colors.textMuted, fontSize: 12, fontWeight: '600' },
   kindChoices: { flexDirection: 'row', gap: spacing.sm },
   kindChoice: { flex: 1, alignItems: 'center', paddingVertical: 10, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md },
-  kindChoiceSelected: { borderColor: PROFILE_ACCENT, backgroundColor: '#FFF8F0' },
+  kindChoiceSelected: { borderColor: PROFILE_ACCENT, backgroundColor: '#EFF6FF' },
   kindChoiceText: { color: colors.textMuted, fontSize: 12, fontWeight: '600' },
-  kindChoiceTextSelected: { color: '#B95719' },
+  kindChoiceTextSelected: { color: '#1D4ED8' },
   field: { gap: spacing.xs },
   input: { minHeight: 44, paddingHorizontal: spacing.md, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, color: colors.text, fontSize: 13 },
-  mapNote: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, padding: spacing.sm, borderRadius: radius.md, backgroundColor: '#FFF8F0' },
+  mapNote: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, padding: spacing.sm, borderRadius: radius.md, backgroundColor: '#EFF6FF' },
   mapNoteText: { flex: 1, color: colors.textMuted, fontSize: 11 },
   defaultToggle: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   defaultToggleText: { color: colors.text, fontSize: 12, fontWeight: '600' },

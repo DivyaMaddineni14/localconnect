@@ -71,7 +71,7 @@ export default function CustomerSearchScreen() {
 
       {usingDemoCatalog ? (
         <View style={styles.notice}>
-          <Ionicons name="information-circle-outline" size={17} color="#A55B21" />
+          <Ionicons name="information-circle-outline" size={17} color="#1E40AF" />
           <Text style={styles.noticeText}>Using sample services until the live catalog is connected.</Text>
         </View>
       ) : null}
@@ -117,8 +117,8 @@ export default function CustomerSearchScreen() {
 const styles = StyleSheet.create({
   search: { minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingHorizontal: spacing.md, backgroundColor: '#F7F8F9', borderWidth: 1, borderColor: '#EEF0F2', borderRadius: radius.md },
   input: { flex: 1, color: colors.text, fontSize: 14, paddingVertical: spacing.md },
-  notice: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, backgroundColor: '#FFF8F0', borderRadius: radius.md, padding: spacing.sm },
-  noticeText: { flex: 1, color: '#80562E', fontSize: 11 },
+  notice: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, backgroundColor: '#EFF6FF', borderRadius: radius.md, padding: spacing.sm },
+  noticeText: { flex: 1, color: '#1E40AF', fontSize: 11 },
   sectionHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: spacing.sm },
   sectionTitle: { color: colors.text, fontSize: 16, fontWeight: '800' },
   resultCount: { color: colors.textMuted, fontSize: 12, fontWeight: '600' },

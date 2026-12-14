@@ -12,7 +12,7 @@ import { getDemoCategories, type ServiceCategory } from '@/features/customer/hom
 import { toast } from '@/store/toast-store';
 import { colors, radius, spacing } from '@/theme';
 
-const ACCENT = '#EF741D';
+const ACCENT = '#2563EB';
 
 export default function CustomerServiceDetailsScreen() {
   const router = useRouter();
@@ -272,7 +272,7 @@ const styles = StyleSheet.create({
   header: { minHeight: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   headerButton: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center', borderRadius: radius.full, backgroundColor: '#FFFFFF' },
   headerTitle: { color: colors.text, fontSize: 16, fontWeight: '800' },
-  hero: { height: 176, borderRadius: radius.xl, backgroundColor: '#FFF0E3', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  hero: { height: 176, borderRadius: radius.xl, backgroundColor: '#EFF6FF', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   heroIcon: { width: 104, height: 104, borderRadius: radius.full, alignItems: 'center', justifyContent: 'center' },
   imageTag: { position: 'absolute', bottom: spacing.md, left: spacing.md, flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: '#17232BCC', borderRadius: radius.full, paddingHorizontal: 10, paddingVertical: 6 },
   imageTagText: { color: '#FFFFFF', fontSize: 10, fontWeight: '700' },

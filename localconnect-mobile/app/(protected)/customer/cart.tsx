@@ -23,7 +23,7 @@ export default function CustomerCartScreen() {
     <Screen title="Your cart" subtitle="Review your selected services before continuing.">
       {!items.length ? (
         <View style={styles.empty}>
-          <View style={styles.emptyIcon}><Ionicons name="cart-outline" size={30} color="#E87928" /></View>
+          <View style={styles.emptyIcon}><Ionicons name="cart-outline" size={30} color="#3B82F6" /></View>
           <Text style={styles.emptyTitle}>Your cart is empty</Text>
           <Text style={styles.emptyMessage}>Choose a service package, date and time to add a booking here.</Text>
           <Pressable accessibilityRole="button" onPress={() => router.replace('/(protected)/customer/home')} style={styles.primaryButton}>
@@ -34,7 +34,7 @@ export default function CustomerCartScreen() {
         <>
           {items.map((item) => (
             <View key={item.id} style={styles.item}>
-              <View style={styles.itemIcon}><Ionicons name="construct-outline" size={22} color="#E87928" /></View>
+              <View style={styles.itemIcon}><Ionicons name="construct-outline" size={22} color="#3B82F6" /></View>
               <View style={styles.itemInfo}>
                 <Text style={styles.itemName}>{item.categoryName}</Text>
                 <Text style={styles.itemPackage}>{item.packageName}</Text>
@@ -80,11 +80,11 @@ export default function CustomerCartScreen() {
 
 const styles = StyleSheet.create({
   empty: { alignItems: 'center', justifyContent: 'center', paddingVertical: spacing.xxl, gap: spacing.md },
-  emptyIcon: { width: 74, height: 74, borderRadius: radius.full, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFF1E5' },
+  emptyIcon: { width: 74, height: 74, borderRadius: radius.full, alignItems: 'center', justifyContent: 'center', backgroundColor: '#EFF6FF' },
   emptyTitle: { color: colors.text, fontSize: 18, fontWeight: '800' },
   emptyMessage: { color: colors.textMuted, fontSize: 13, lineHeight: 19, textAlign: 'center', maxWidth: 280 },
   item: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, backgroundColor: '#FFFFFF', borderRadius: radius.lg, padding: spacing.md, borderWidth: 1, borderColor: colors.border },
-  itemIcon: { width: 48, height: 48, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFF1E5' },
+  itemIcon: { width: 48, height: 48, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: '#EFF6FF' },
   itemInfo: { flex: 1, gap: 3 },
   itemName: { color: colors.text, fontSize: 14, fontWeight: '800' },
   itemPackage: { color: colors.textMuted, fontSize: 12 },

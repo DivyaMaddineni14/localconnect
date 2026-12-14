@@ -8,7 +8,7 @@ import { useCustomerBookings, type BookingStatus } from '@/features/customer/cus
 import { toast } from '@/store/toast-store';
 import { colors, radius, spacing } from '@/theme';
 
-const ACCENT = '#EF741D';
+const ACCENT = '#2563EB';
 const TIMELINE_STAGES = [
   'Booking Confirmed',
   'Provider On The Way',
@@ -47,7 +47,7 @@ function formatCurrency(value: number) {
 
 function statusColors(status: BookingStatus) {
   if (status === 'Confirmed') return { bg: '#E8F6ED', text: '#27834A' };
-  if (status === 'Pending') return { bg: '#FFF3E5', text: '#B95719' };
+  if (status === 'Pending') return { bg: '#EFF6FF', text: '#1D4ED8' };
   if (status === 'Cancelled') return { bg: '#FDECEC', text: '#B94343' };
   return { bg: '#F1F3F4', text: '#64748B' };
 }
@@ -117,7 +117,7 @@ export default function BookingDetailsScreen() {
           text: 'Cancel booking',
           style: 'destructive',
           onPress: () => {
-            cancelBooking(booking.bookingId);
+            cancelBooking(booking?.bookingId ?? '');
             toast.success('Booking cancelled.');
           },
         },
@@ -129,7 +129,7 @@ export default function BookingDetailsScreen() {
     if (selectedSchedule === null) return;
     const option = scheduleOptions[selectedSchedule];
     if (!option) return;
-    rescheduleBooking(booking.bookingId, option.date, option.time, `${option.date}, ${option.time}`);
+    rescheduleBooking(booking?.bookingId ?? '', option.date, option.time, `${option.date}, ${option.time}`);
     setRescheduleOpen(false);
     setSelectedSchedule(null);
     toast.success('Booking rescheduled.');
@@ -138,8 +138,8 @@ export default function BookingDetailsScreen() {
   async function openContact(method: 'tel' | 'sms') {
     try {
       const url = method === 'tel'
-        ? `tel:${booking.providerPhone}`
-        : `sms:${booking.providerPhone}?body=${encodeURIComponent(`Hi ${booking.provider}, I'm contacting you about booking ${booking.bookingId}.`)}`;
+        ? `tel:${booking?.providerPhone ?? ''}`
+        : `sms:${booking?.providerPhone ?? ''}?body=${encodeURIComponent(`Hi ${booking?.provider ?? ''}, I'm contacting you about booking ${booking?.bookingId ?? ''}.`)}`;
       await Linking.openURL(url);
     } catch {
       toast.error(method === 'tel' ? 'Unable to open the phone app.' : 'Unable to open the messaging app.');
@@ -149,7 +149,7 @@ export default function BookingDetailsScreen() {
   async function shareBooking() {
     try {
       await Share.share({
-        message: `LocalConnect booking ${booking.bookingId}: ${booking.service} with ${booking.provider} · ${booking.schedule}`,
+        message: `LocalConnect booking ${booking?.bookingId ?? ''}: ${booking?.service ?? ''} with ${booking?.provider ?? ''} · ${booking?.schedule ?? ''}`,
       });
     } catch {
       toast.error('Unable to share this booking right now.');
@@ -160,12 +160,12 @@ export default function BookingDetailsScreen() {
     router.push({
       pathname: '/(protected)/customer-services/service-details',
       params: {
-        id: booking.categoryId,
-        categoryId: booking.categoryId,
-        name: booking.service,
-        serviceName: booking.service,
-        description: booking.description,
-        startingPrice: String(booking.servicePrice),
+        id: booking?.categoryId ?? '',
+        categoryId: booking?.categoryId ?? '',
+        name: booking?.service ?? '',
+        serviceName: booking?.service ?? '',
+        description: booking?.description ?? '',
+        startingPrice: String(booking?.servicePrice ?? 0),
       },
     });
   }
@@ -506,7 +506,7 @@ export default function BookingDetailsScreen() {
 
 const styles = StyleSheet.create({
   serviceCard: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md, padding: spacing.md },
-  serviceImage: { width: 82, height: 82, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', backgroundColor: '#FFF1E5' },
+  serviceImage: { width: 82, height: 82, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', backgroundColor: '#EFF6FF' },
   serviceHeading: { flex: 1, gap: 4 },
   serviceName: { color: colors.text, fontSize: 16, fontWeight: '800' },
   bookingId: { color: colors.textMuted, fontSize: 11, fontWeight: '600' },
@@ -518,14 +518,14 @@ const styles = StyleSheet.create({
   card: { gap: spacing.md, padding: spacing.lg },
   cardTitle: { color: colors.text, fontSize: 15, fontWeight: '800' },
   providerRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  providerImage: { width: 52, height: 52, borderRadius: radius.full, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', backgroundColor: '#FFF1E5' },
+  providerImage: { width: 52, height: 52, borderRadius: radius.full, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', backgroundColor: '#EFF6FF' },
   providerImageFill: { width: '100%', height: '100%' },
   providerInfo: { flex: 1, gap: 5 },
   providerName: { color: colors.text, fontSize: 14, fontWeight: '700' },
   providerRating: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   ratingText: { color: colors.text, fontSize: 12, fontWeight: '700' },
   contactRow: { flexDirection: 'row', gap: spacing.sm },
-  contactButton: { flex: 1, minHeight: 42, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm, borderWidth: 1, borderColor: '#F6D2B7', borderRadius: radius.md, backgroundColor: '#FFFAF6' },
+  contactButton: { flex: 1, minHeight: 42, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm, borderWidth: 1, borderColor: '#F6D2B7', borderRadius: radius.md, backgroundColor: '#F8FAFC' },
   contactText: { color: ACCENT, fontSize: 13, fontWeight: '700' },
   infoRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.md },
   infoLabel: { color: colors.textMuted, fontSize: 12 },
@@ -547,7 +547,7 @@ const styles = StyleSheet.create({
   cancelledNotice: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm, backgroundColor: '#FFF3F3', borderRadius: radius.md, padding: spacing.md },
   cancelledText: { flex: 1, color: '#9E3B3B', fontSize: 12, lineHeight: 18 },
   addressRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md },
-  addressIcon: { width: 40, height: 40, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFF1E5' },
+  addressIcon: { width: 40, height: 40, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: '#EFF6FF' },
   addressInfo: { flex: 1, gap: 5 },
   customerName: { color: colors.text, fontSize: 13, fontWeight: '700' },
   addressText: { color: colors.textMuted, fontSize: 12, lineHeight: 18 },
@@ -558,19 +558,19 @@ const styles = StyleSheet.create({
   totalAmount: { color: ACCENT, fontSize: 17, fontWeight: '800' },
   paymentInfo: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: spacing.sm, paddingTop: spacing.xs },
   paymentMethod: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  paymentStatus: { color: '#A35A23', backgroundColor: '#FFF3E5', borderRadius: radius.full, paddingHorizontal: spacing.sm, paddingVertical: 5, fontSize: 10, fontWeight: '700' },
+  paymentStatus: { color: '#1E40AF', backgroundColor: '#EFF6FF', borderRadius: radius.full, paddingHorizontal: spacing.sm, paddingVertical: 5, fontSize: 10, fontWeight: '700' },
   paidStatus: { color: '#27834A', backgroundColor: '#E8F6ED' },
   actionRow: { flexDirection: 'row', gap: spacing.sm },
   primaryButton: { minHeight: 48, flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm, borderRadius: radius.md, backgroundColor: '#1D2935', paddingHorizontal: spacing.md },
   primaryButtonText: { color: '#FFFFFF', fontSize: 13, fontWeight: '800' },
   cancelButton: { minHeight: 46, flex: 1, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#F1CACA', borderRadius: radius.md, backgroundColor: '#FFFFFF', paddingHorizontal: spacing.md },
   cancelButtonText: { color: '#B94343', fontSize: 13, fontWeight: '700' },
-  reviewButton: { minHeight: 48, flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm, borderWidth: 1, borderColor: '#F6D2B7', borderRadius: radius.md, backgroundColor: '#FFFAF6' },
+  reviewButton: { minHeight: 48, flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm, borderWidth: 1, borderColor: '#F6D2B7', borderRadius: radius.md, backgroundColor: '#F8FAFC' },
   reviewButtonText: { color: ACCENT, fontSize: 13, fontWeight: '700' },
   cancelledFooter: { gap: spacing.sm },
   cancelledFooterText: { color: colors.text, fontSize: 14, fontWeight: '800' },
   emptyCard: { alignItems: 'center', gap: spacing.md, padding: spacing.xl },
-  emptyIcon: { width: 56, height: 56, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFF1E5', borderRadius: radius.full },
+  emptyIcon: { width: 56, height: 56, alignItems: 'center', justifyContent: 'center', backgroundColor: '#EFF6FF', borderRadius: radius.full },
   emptyTitle: { color: colors.text, fontSize: 16, fontWeight: '800' },
   body: { color: colors.textMuted, fontSize: 12, lineHeight: 18 },
   secondaryButton: { minHeight: 42, alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing.lg, borderRadius: radius.md, backgroundColor: '#1D2935' },
@@ -580,7 +580,7 @@ const styles = StyleSheet.create({
   modalHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   modalTitle: { color: colors.text, fontSize: 17, fontWeight: '800' },
   scheduleOption: { minHeight: 46, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: spacing.md, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md },
-  scheduleOptionSelected: { borderColor: ACCENT, backgroundColor: '#FFF8F0' },
+  scheduleOptionSelected: { borderColor: ACCENT, backgroundColor: '#EFF6FF' },
   scheduleOptionText: { color: colors.text, fontSize: 13, fontWeight: '600' },
   scheduleOptionTextSelected: { color: ACCENT },
   disabledButton: { opacity: 0.45 },

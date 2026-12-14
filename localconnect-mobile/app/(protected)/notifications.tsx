@@ -7,7 +7,7 @@ import { Screen } from '@/components/common/Screen';
 import { colors, radius, spacing } from '@/theme';
 import { useAuthStore } from '@/store/auth-store';
 
-const ACCENT = '#EF741D';
+const ACCENT = '#2563EB';
 
 type NotificationItem = {
   id: number;
@@ -227,7 +227,7 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
   unreadCard: {
-    borderColor: '#F7C99F',
+    borderColor: '#BFDBFE',
     backgroundColor: '#FFFBF7',
     borderLeftWidth: 3,
     borderLeftColor: ACCENT,
@@ -259,7 +259,7 @@ const styles = StyleSheet.create({
   },
   notificationTitle: { flex: 1, fontSize: 15, fontWeight: '700', color: colors.text },
   newBadge: {
-    backgroundColor: '#FFF1E5',
+    backgroundColor: '#EFF6FF',
     borderRadius: radius.full,
     paddingHorizontal: spacing.sm,
     paddingVertical: 3,
@@ -268,7 +268,7 @@ const styles = StyleSheet.create({
     fontSize: 9,
     lineHeight: 12,
     fontWeight: '800',
-    color: '#B95719',
+    color: '#1D4ED8',
     letterSpacing: 0.6,
   },
   message: { fontSize: 13, lineHeight: 19, color: colors.textMuted, marginBottom: spacing.xs },

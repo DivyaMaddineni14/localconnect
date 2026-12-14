@@ -120,7 +120,7 @@ export default function HelpSupportScreen() {
           ))}
         </View>
       ) : (
-        <EmptyState icon="search-outline" title="No matching FAQs" message="Try a different search term." accentColor={PROFILE_ACCENT} accentSoftColor="#FFF1E5" />
+        <EmptyState icon="search-outline" title="No matching FAQs" message="Try a different search term." accentColor={PROFILE_ACCENT} accentSoftColor="#EFF6FF" />
       )}
 
       <View style={styles.sectionHeader}>
@@ -231,7 +231,7 @@ const styles = StyleSheet.create({
   answer: { color: colors.textMuted, fontSize: 12, lineHeight: 18, paddingTop: spacing.sm, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
   contactOptions: { gap: spacing.sm },
   contactOption: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md, borderRadius: radius.lg, backgroundColor: '#FFFFFF' },
-  contactIcon: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md, backgroundColor: '#FFF1E5' },
+  contactIcon: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md, backgroundColor: '#EFF6FF' },
   contactInfo: { flex: 1, gap: 3 },
   contactTitle: { color: colors.text, fontSize: 13, fontWeight: '700' },
   contactSubtitle: { color: colors.textMuted, fontSize: 10 },
@@ -242,8 +242,8 @@ const styles = StyleSheet.create({
   ticketCard: { gap: spacing.sm, padding: spacing.md },
   ticketHeader: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
   ticketSubject: { flex: 1, color: colors.text, fontSize: 13, fontWeight: '800' },
-  statusBadge: { backgroundColor: '#FFF1E5', borderRadius: radius.full, paddingHorizontal: spacing.sm, paddingVertical: 4 },
-  statusText: { color: '#B95719', fontSize: 9, fontWeight: '800' },
+  statusBadge: { backgroundColor: '#EFF6FF', borderRadius: radius.full, paddingHorizontal: spacing.sm, paddingVertical: 4 },
+  statusText: { color: '#1D4ED8', fontSize: 9, fontWeight: '800' },
   ticketMeta: { color: colors.textMuted, fontSize: 10 },
   ticketDescription: { color: colors.text, fontSize: 11, lineHeight: 16 },
   modalBackdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: '#00000066' },
@@ -254,9 +254,9 @@ const styles = StyleSheet.create({
   label: { color: colors.textMuted, fontSize: 12, fontWeight: '600' },
   categoryWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
   categoryChip: { paddingHorizontal: spacing.sm, paddingVertical: 8, borderRadius: radius.full, borderWidth: 1, borderColor: colors.border },
-  categoryChipSelected: { backgroundColor: '#FFF1E5', borderColor: PROFILE_ACCENT },
+  categoryChipSelected: { backgroundColor: '#EFF6FF', borderColor: PROFILE_ACCENT },
   categoryText: { color: colors.textMuted, fontSize: 10, fontWeight: '600' },
-  categoryTextSelected: { color: '#B95719' },
+  categoryTextSelected: { color: '#1D4ED8' },
   input: { minHeight: 44, paddingHorizontal: spacing.md, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, color: colors.text, fontSize: 13 },
   multiline: { minHeight: 100, paddingTop: spacing.md },
   error: { color: colors.danger, fontSize: 12 },

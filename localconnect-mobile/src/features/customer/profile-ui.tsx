@@ -8,7 +8,7 @@ import { Screen } from '@/components/common/Screen';
 import type { AuthUser } from '@/features/auth/types';
 import { colors, radius, spacing } from '@/theme';
 
-export const PROFILE_ACCENT = '#EF741D';
+export const PROFILE_ACCENT = '#2563EB';
 
 export function ProfilePage({
   title,
@@ -68,7 +68,7 @@ export function LocalOnlyNotice({ children = 'Preview data is stored only for th
 }) {
   return (
     <View style={styles.notice}>
-      <Ionicons name="information-circle-outline" size={17} color="#A55B21" />
+      <Ionicons name="information-circle-outline" size={17} color="#1E40AF" />
       <Text style={styles.noticeText}>{children}</Text>
     </View>
   );
@@ -126,16 +126,16 @@ export function ProfileSecondaryButton({
 }
 
 const styles = StyleSheet.create({
-  avatar: { alignItems: 'center', justifyContent: 'center', overflow: 'hidden', backgroundColor: '#FFF1E5' },
-  initials: { color: '#B95719', fontWeight: '800' },
-  notice: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm, padding: spacing.md, borderRadius: radius.md, backgroundColor: '#FFF8F0' },
-  noticeText: { flex: 1, color: '#80562E', fontSize: 11, lineHeight: 17 },
+  avatar: { alignItems: 'center', justifyContent: 'center', overflow: 'hidden', backgroundColor: '#EFF6FF' },
+  initials: { color: '#1D4ED8', fontWeight: '800' },
+  notice: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm, padding: spacing.md, borderRadius: radius.md, backgroundColor: '#EFF6FF' },
+  noticeText: { flex: 1, color: '#1E40AF', fontSize: 11, lineHeight: 17 },
   pressed: { opacity: 0.75 },
   menuCard: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md },
-  menuIcon: { width: 42, height: 42, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFF1E5' },
+  menuIcon: { width: 42, height: 42, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: '#EFF6FF' },
   menuText: { flex: 1, gap: 2 },
   menuTitle: { color: colors.text, fontSize: 14, fontWeight: '700' },
   menuSubtitle: { color: colors.textMuted, fontSize: 11 },
-  secondaryButton: { minHeight: 46, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md, paddingHorizontal: spacing.lg, backgroundColor: '#FFF1E5' },
-  secondaryButtonText: { color: '#B95719', fontSize: 14, fontWeight: '700' },
+  secondaryButton: { minHeight: 46, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md, paddingHorizontal: spacing.lg, backgroundColor: '#EFF6FF' },
+  secondaryButtonText: { color: '#1D4ED8', fontSize: 14, fontWeight: '700' },
 });

@@ -12,11 +12,11 @@ type NotificationFilter = 'All' | 'Unread';
 
 const TINTS: Record<ProfileNotification['kind'], { color: string; bg: string }> = {
   booking: { color: '#29834D', bg: '#E8F6ED' },
-  provider: { color: '#438BC0', bg: '#E8F3FB' },
-  reminder: { color: '#B95719', bg: '#FFF1E5' },
-  completed: { color: '#5CA878', bg: '#EAF5ED' },
-  offer: { color: PROFILE_ACCENT, bg: '#FFF1E5' },
-  payment: { color: '#8B6FC0', bg: '#F1ECF8' },
+  provider: { color: '#2563EB', bg: '#E8F3FB' },
+  reminder: { color: '#1D4ED8', bg: '#EFF6FF' },
+  completed: { color: '#16A34A', bg: '#EAF5ED' },
+  offer: { color: PROFILE_ACCENT, bg: '#EFF6FF' },
+  payment: { color: '#2563EB', bg: '#EEF2FF' },
 };
 
 function formatCreatedAt(value: string) {
@@ -87,7 +87,7 @@ export default function ProfileNotificationsScreen() {
           title={filter === 'Unread' ? 'No unread notifications' : 'No notifications yet'}
           message="Booking and account updates will appear here."
           accentColor={PROFILE_ACCENT}
-          accentSoftColor="#FFF1E5"
+          accentSoftColor="#EFF6FF"
         />
       ) : (
         <View style={styles.list}>
@@ -142,7 +142,7 @@ const styles = StyleSheet.create({
   markAllText: { color: PROFILE_ACCENT, fontSize: 11, fontWeight: '700' },
   list: { gap: spacing.sm },
   card: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm, padding: spacing.md },
-  unreadCard: { borderColor: '#F7C99F', backgroundColor: '#FFFBF7' },
+  unreadCard: { borderColor: '#BFDBFE', backgroundColor: '#FFFBF7' },
   notificationBody: { flex: 1, flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md },
   iconWrap: { width: 42, height: 42, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md },
   content: { flex: 1, gap: 5 },

@@ -42,7 +42,7 @@ export function ServiceGroupCard({
               style={({ pressed }) => [styles.serviceButton, pressed && styles.servicePressed]}
             >
               <Text style={styles.serviceName}>{service}</Text>
-              <Ionicons name="arrow-forward" size={14} color="#E87928" />
+              <Ionicons name="arrow-forward" size={14} color="#3B82F6" />
             </Pressable>
           ))}
         </View>
@@ -59,8 +59,8 @@ const styles = StyleSheet.create({
   name: { color: colors.text, fontSize: 14, fontWeight: '800' },
   count: { color: colors.textMuted, fontSize: 11 },
   serviceList: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, paddingHorizontal: spacing.md, paddingTop: spacing.sm, paddingBottom: spacing.md, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
-  serviceButton: { minHeight: 36, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: spacing.sm, borderRadius: radius.full, backgroundColor: '#FFF6EF', borderWidth: 1, borderColor: '#FCE6D5' },
+  serviceButton: { minHeight: 36, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: spacing.sm, borderRadius: radius.full, backgroundColor: '#EFF6FF', borderWidth: 1, borderColor: '#DBEAFE' },
   serviceName: { color: colors.text, fontSize: 11, fontWeight: '600' },
-  servicePressed: { backgroundColor: '#FFE7D4' },
+  servicePressed: { backgroundColor: '#DBEAFE' },
   pressed: { opacity: 0.75 },
 });

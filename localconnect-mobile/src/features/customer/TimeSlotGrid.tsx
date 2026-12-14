@@ -54,7 +54,7 @@ export function TimeSlotGrid({
 const styles = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   slot: { width: '30%', minHeight: 42, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md, borderWidth: 1, borderColor: '#E7E9EB', backgroundColor: '#FFFFFF', paddingHorizontal: 3 },
-  selected: { backgroundColor: '#EF741D', borderColor: '#EF741D' },
+  selected: { backgroundColor: '#2563EB', borderColor: '#2563EB' },
   disabled: { backgroundColor: '#F3F4F5', borderColor: '#ECEDEF' },
   label: { color: colors.text, fontSize: 11, fontWeight: '600' },
   selectedText: { color: '#FFFFFF' },
