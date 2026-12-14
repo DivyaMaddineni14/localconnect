@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Alert, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Image, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import MapView from 'react-native-maps';
 import type { Region } from 'react-native-maps';
 import { Screen } from '@/components/common/Screen';
@@ -160,7 +160,16 @@ export default function CreateServiceAreaScreen() {
         <Text style={styles.previewHint}>This is how your service will appear to customers.</Text>
         <View style={styles.previewService}>
           <View style={styles.previewIcon}>
-            <Ionicons name="water" size={28} color={colors.brand} />
+            {draft.photoDataUrls[0] ? (
+              <Image source={{ uri: draft.photoDataUrls[0] }} style={styles.previewImage} />
+            ) : (
+              <Ionicons name="water" size={28} color={colors.brand} />
+            )}
+            {draft.photoDataUrls.length > 1 ? (
+              <View style={styles.photoCountBadge}>
+                <Text style={styles.photoCountText}>+{draft.photoDataUrls.length - 1}</Text>
+              </View>
+            ) : null}
           </View>
           <View style={styles.previewContent}>
             <Text style={styles.previewName}>{draft.serviceName || 'Your service'}</Text>
@@ -302,7 +311,10 @@ const styles = StyleSheet.create({
   previewTitle: { color: colors.text, fontSize: 18, fontWeight: '800' },
   previewHint: { color: colors.textMuted, fontSize: 13, lineHeight: 18 },
   previewService: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginTop: spacing.xs },
-  previewIcon: { width: 64, height: 64, alignItems: 'center', justifyContent: 'center', borderRadius: radius.lg, backgroundColor: '#DED9FF' },
+  previewIcon: { position: 'relative', width: 64, height: 64, alignItems: 'center', justifyContent: 'center', borderRadius: radius.lg, backgroundColor: '#DED9FF', overflow: 'hidden' },
+  previewImage: { width: '100%', height: '100%', resizeMode: 'cover' },
+  photoCountBadge: { position: 'absolute', right: spacing.xs, bottom: spacing.xs, borderRadius: radius.full, paddingHorizontal: spacing.xs, backgroundColor: '#0F172ACC' },
+  photoCountText: { color: colors.surface, fontSize: 10, fontWeight: '800' },
   previewContent: { flex: 1, gap: spacing.xs },
   previewName: { color: colors.text, fontSize: 16, fontWeight: '800' },
   previewMeta: { color: colors.textMuted, fontSize: 14 },

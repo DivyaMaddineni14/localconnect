@@ -12,7 +12,7 @@ interface ProviderServiceRow {
   service_name: string;
   description: string;
   included_items: string;
-  photo_data_url: string | null;
+  photo_data_urls: string[];
   price_amount: string;
   pricing_type: 'starting' | 'fixed';
   duration: string;
@@ -30,7 +30,7 @@ interface ProviderServiceRow {
 }
 
 const SERVICE_COLUMNS = `
-  id, category, service_name, description, included_items, photo_data_url,
+  id, category, service_name, description, included_items, photo_data_urls,
   price_amount, pricing_type, duration, extra_charges, service_area,
   area_latitude, area_longitude, radius_km, available_days,
   start_time, end_time, status, created_at, updated_at
@@ -43,7 +43,7 @@ function toProviderService(row: ProviderServiceRow): ProviderService {
     serviceName: row.service_name,
     description: row.description,
     includedItems: row.included_items,
-    photoDataUrl: row.photo_data_url,
+    photoDataUrls: row.photo_data_urls,
     price: Number(row.price_amount),
     pricingType: row.pricing_type,
     duration: row.duration,
@@ -76,7 +76,7 @@ export class ProviderServiceRepository {
   async create(providerId: string, input: CreateProviderServiceInput): Promise<ProviderService> {
     const { rows } = await pool.query<ProviderServiceRow>(
       `INSERT INTO provider_services (
-         provider_id, category, service_name, description, included_items, photo_data_url,
+         provider_id, category, service_name, description, included_items, photo_data_urls,
          price_amount, pricing_type, duration, extra_charges, service_area,
          area_latitude, area_longitude, radius_km, available_days,
          start_time, end_time, status
@@ -91,7 +91,7 @@ export class ProviderServiceRepository {
         input.serviceName,
         input.description,
         input.includedItems,
-        input.photoDataUrl,
+        input.photoDataUrls,
         input.price,
         input.pricingType,
         input.duration,
@@ -132,7 +132,7 @@ export class ProviderServiceRepository {
     const { rows } = await pool.query<ProviderServiceRow>(
       `UPDATE provider_services
        SET category = $3, service_name = $4, description = $5, included_items = $6,
-           photo_data_url = $7, price_amount = $8, pricing_type = $9, duration = $10,
+           photo_data_urls = $7, price_amount = $8, pricing_type = $9, duration = $10,
            extra_charges = $11, service_area = $12, area_latitude = $13,
            area_longitude = $14, radius_km = $15, available_days = $16,
            start_time = $17, end_time = $18, updated_at = now()
@@ -145,7 +145,7 @@ export class ProviderServiceRepository {
         input.serviceName,
         input.description,
         input.includedItems,
-        input.photoDataUrl,
+        input.photoDataUrls,
         input.price,
         input.pricingType,
         input.duration,

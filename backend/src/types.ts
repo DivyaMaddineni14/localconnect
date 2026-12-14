@@ -63,7 +63,7 @@ export interface CreateProviderServiceInput {
   serviceName: string;
   description: string;
   includedItems: string;
-  photoDataUrl: string | null;
+  photoDataUrls: string[];
   price: number;
   pricingType: ServicePricingType;
   duration: string;

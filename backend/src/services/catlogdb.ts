@@ -66,6 +66,7 @@ CREATE TABLE IF NOT EXISTS provider_services (
   description        TEXT NOT NULL,
   included_items     TEXT NOT NULL,
   photo_data_url     TEXT,
+  photo_data_urls    TEXT[] NOT NULL DEFAULT '{}',
   price_amount       NUMERIC(10, 2) NOT NULL CHECK (price_amount > 0),
   pricing_type       TEXT NOT NULL CHECK (pricing_type IN ('starting', 'fixed')),
   duration           TEXT NOT NULL,
@@ -81,6 +82,13 @@ CREATE TABLE IF NOT EXISTS provider_services (
   created_at         TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at         TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+
+ALTER TABLE provider_services
+  ADD COLUMN IF NOT EXISTS photo_data_urls TEXT[] NOT NULL DEFAULT '{}';
+
+UPDATE provider_services
+SET photo_data_urls = ARRAY[photo_data_url], photo_data_url = NULL
+WHERE photo_data_url IS NOT NULL AND cardinality(photo_data_urls) = 0;
 
 CREATE INDEX IF NOT EXISTS provider_services_provider_created_idx
   ON provider_services (provider_id, created_at DESC);

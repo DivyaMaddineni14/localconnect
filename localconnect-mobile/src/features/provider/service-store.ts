@@ -8,7 +8,7 @@ export interface ProviderServiceDraft {
   serviceName: string;
   description: string;
   includedItems: string;
-  photoDataUrl: string | null;
+  photoDataUrls: string[];
   price: string;
   pricingType: ServicePricingType;
   duration: string;
@@ -55,7 +55,7 @@ const initialDraft: ProviderServiceDraft = {
   serviceName: 'Tap leak repair',
   description: '',
   includedItems: '',
-  photoDataUrl: null,
+  photoDataUrls: [],
   price: '299',
   pricingType: 'starting',
   duration: '30–45 min',
@@ -90,7 +90,7 @@ export const useProviderServiceStore = create<ProviderServiceStore>((set) => ({
       serviceName: service.serviceName,
       description: service.description,
       includedItems: service.includedItems,
-      photoDataUrl: service.photoDataUrl,
+      photoDataUrls: [...service.photoDataUrls],
       price: String(service.price),
       pricingType: service.pricingType,
       duration: service.duration,

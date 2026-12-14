@@ -9,13 +9,20 @@ import { ProviderServicesService } from '../services/provider-services.service';
 const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] as const;
 const timePattern = /^(1[0-2]|[1-9]):[0-5]\d (AM|PM)$/;
 const photoPattern = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/;
+const maxServicePhotos = 5;
+const maxPhotoDataUrlLength = 2_000_000;
+const maxPhotoPayloadLength = 3_250_000;
 
 const serviceFieldsSchema = z.object({
   category: z.string().trim().min(1).max(100),
   serviceName: z.string().trim().min(1).max(120),
   description: z.string().trim().min(1).max(800),
   includedItems: z.string().trim().min(1).max(2000),
-  photoDataUrl: z.string().max(2_000_000).regex(photoPattern, 'Choose a JPEG, PNG, or WebP service photo.').nullable().default(null),
+  photoDataUrls: z.array(
+    z.string()
+      .max(maxPhotoDataUrlLength, 'Choose a smaller service photo.')
+      .regex(photoPattern, 'Choose a JPEG, PNG, or WebP service photo.'),
+  ).max(maxServicePhotos, `Add no more than ${maxServicePhotos} service photos.`).default([]),
   price: z.number().positive().max(9_999_999.99),
   pricingType: z.enum(['starting', 'fixed']),
   duration: z.string().trim().min(1).max(60),
@@ -35,6 +42,12 @@ function validateServiceFields(
 ) {
   if (new Set(input.availableDays).size !== input.availableDays.length) {
     context.addIssue({ code: 'custom', path: ['availableDays'], message: 'Remove duplicate working days.' });
+  }
+  if (new Set(input.photoDataUrls).size !== input.photoDataUrls.length) {
+    context.addIssue({ code: 'custom', path: ['photoDataUrls'], message: 'Remove duplicate service photos.' });
+  }
+  if (input.photoDataUrls.reduce((total, photo) => total + photo.length, 0) > maxPhotoPayloadLength) {
+    context.addIssue({ code: 'custom', path: ['photoDataUrls'], message: 'Choose smaller service photos.' });
   }
   if (timeToMinutes(input.endTime) <= timeToMinutes(input.startTime)) {
     context.addIssue({ code: 'custom', path: ['endTime'], message: 'The end time must be later than the start time.' });

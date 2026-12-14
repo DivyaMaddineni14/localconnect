@@ -4,20 +4,57 @@ import { colors, radius, spacing } from '@/theme';
 export function StepProgress({ activeStep }: { activeStep: 1 | 2 }) {
   return (
     <View style={styles.progress}>
-      <View style={[styles.progressStep, activeStep === 1 && styles.progressActive]}>
-        <Text style={[styles.progressText, activeStep === 1 && styles.progressTextActive]}>1  Details & pricing</Text>
+      <View style={styles.step}>
+        <View style={[styles.stepNumber, activeStep === 1 && styles.stepNumberActive]}>
+          <Text style={[styles.numberText, activeStep === 1 && styles.numberTextActive]}>1</Text>
+        </View>
+        <View style={styles.stepCopy}>
+          <Text style={styles.stepCaption}>STEP 1</Text>
+          <Text style={[styles.stepTitle, activeStep === 1 && styles.stepTitleActive]}>Details & pricing</Text>
+        </View>
       </View>
-      <View style={[styles.progressStep, activeStep === 2 && styles.progressActive]}>
-        <Text style={[styles.progressText, activeStep === 2 && styles.progressTextActive]}>2  Area & availability</Text>
+      <View style={[styles.connector, activeStep === 2 && styles.connectorActive]} />
+      <View style={styles.step}>
+        <View style={[styles.stepNumber, activeStep === 2 && styles.stepNumberActive]}>
+          <Text style={[styles.numberText, activeStep === 2 && styles.numberTextActive]}>2</Text>
+        </View>
+        <View style={styles.stepCopy}>
+          <Text style={styles.stepCaption}>STEP 2</Text>
+          <Text style={[styles.stepTitle, activeStep === 2 && styles.stepTitleActive]}>Area & availability</Text>
+        </View>
       </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  progress: { flexDirection: 'row', backgroundColor: colors.brandSoft, borderRadius: radius.md, padding: 4, gap: 4 },
-  progressStep: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: spacing.sm + 2, borderRadius: radius.sm },
-  progressActive: { backgroundColor: colors.brand },
-  progressText: { color: colors.brand, fontSize: 12, fontWeight: '700' },
-  progressTextActive: { color: colors.surface },
+  progress: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.lg,
+    padding: spacing.md,
+    backgroundColor: colors.surface,
+  },
+  step: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  stepNumber: {
+    width: 30,
+    height: 30,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.full,
+    backgroundColor: colors.background,
+  },
+  stepNumberActive: { borderColor: colors.brand, backgroundColor: colors.brand },
+  numberText: { color: colors.textMuted, fontSize: 13, fontWeight: '800' },
+  numberTextActive: { color: colors.surface },
+  stepCopy: { flex: 1, gap: 2 },
+  stepCaption: { color: colors.textMuted, fontSize: 9, fontWeight: '800', letterSpacing: 0.6 },
+  stepTitle: { color: colors.textMuted, fontSize: 11, fontWeight: '700' },
+  stepTitleActive: { color: colors.text },
+  connector: { width: spacing.md, height: 2, marginHorizontal: spacing.xs, backgroundColor: colors.border },
+  connectorActive: { backgroundColor: colors.brand },
 });
