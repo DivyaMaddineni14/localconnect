@@ -5,6 +5,8 @@ import { Alert, Image, Linking, Modal, Pressable, Share, StyleSheet, Text, View 
 import { Card } from '@/components/common/Card';
 import { Screen } from '@/components/common/Screen';
 import { useCustomerBookings, type BookingStatus } from '@/features/customer/customer-bookings';
+import { locations } from '@/features/customer-services/catalog';
+import { ServiceImage } from '@/features/customer-services/ServiceImage';
 import { toast } from '@/store/toast-store';
 import { colors, radius, spacing } from '@/theme';
 
@@ -61,7 +63,6 @@ export default function BookingDetailsScreen() {
   );
   const cancelBooking = useCustomerBookings((state) => state.cancelBooking);
   const rescheduleBooking = useCustomerBookings((state) => state.rescheduleBooking);
-  const [serviceImageFailed, setServiceImageFailed] = useState(false);
   const [providerImageFailed, setProviderImageFailed] = useState(false);
   const [rescheduleOpen, setRescheduleOpen] = useState(false);
   const [reviewOpen, setReviewOpen] = useState(false);
@@ -157,15 +158,22 @@ export default function BookingDetailsScreen() {
   }
 
   function rebookService() {
+    const location = locations.find((city) => booking?.address.toLowerCase().includes(city.toLowerCase())) ?? 'Kurnool';
+    if (booking?.service.toLowerCase().includes('deep cleaning')) {
+      router.push({
+        pathname: '/(protected)/customer-services/deep-cleaning-providers',
+        params: { providerName: booking.provider, location },
+      });
+      return;
+    }
     router.push({
-      pathname: '/(protected)/customer-services/service-details',
+      pathname: '/(protected)/customer-services/providers',
       params: {
-        id: booking?.categoryId ?? '',
         categoryId: booking?.categoryId ?? '',
-        name: booking?.service ?? '',
         serviceName: booking?.service ?? '',
         description: booking?.description ?? '',
-        startingPrice: String(booking?.servicePrice ?? 0),
+        providerName: booking?.provider ?? '',
+        location,
       },
     });
   }
@@ -187,16 +195,11 @@ export default function BookingDetailsScreen() {
     >
       <Card style={styles.serviceCard}>
         <View style={styles.serviceImage}>
-          {!serviceImageFailed ? (
-            <Image
-              source={{ uri: booking.serviceImage }}
-              onError={() => setServiceImageFailed(true)}
-              style={StyleSheet.absoluteFill}
-              resizeMode="cover"
-            />
-          ) : (
-            <Ionicons name={booking.icon} size={29} color={ACCENT} />
-          )}
+          <ServiceImage
+            name={booking.service}
+            categoryId={booking.categoryId}
+            style={StyleSheet.absoluteFill}
+          />
         </View>
         <View style={styles.serviceHeading}>
           <Text style={styles.serviceName}>{booking.service}</Text>
@@ -224,7 +227,7 @@ export default function BookingDetailsScreen() {
         <Text style={styles.cardTitle}>Your provider</Text>
         <View style={styles.providerRow}>
           <View style={styles.providerImage}>
-            {!providerImageFailed ? (
+            {booking.providerImage && !providerImageFailed ? (
               <Image
                 source={{ uri: booking.providerImage }}
                 onError={() => setProviderImageFailed(true)}
@@ -244,7 +247,7 @@ export default function BookingDetailsScreen() {
             </View>
           </View>
         </View>
-        <View style={styles.contactRow}>
+        {booking.providerPhone ? <View style={styles.contactRow}>
           <Pressable
             accessibilityRole="button"
             onPress={() => void openContact('tel')}
@@ -261,7 +264,7 @@ export default function BookingDetailsScreen() {
             <Ionicons name="chatbubble-ellipses-outline" size={17} color={ACCENT} />
             <Text style={styles.contactText}>Message</Text>
           </Pressable>
-        </View>
+        </View> : <Text style={styles.body}>Contact details will be shared after the provider confirms your booking.</Text>}
       </Card>
 
       <Card style={styles.card}>

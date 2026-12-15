@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Screen } from '@/components/common/Screen';
 import { Card } from '@/components/common/Card';
 import { EmptyState } from '@/components/common/EmptyState';
+import { ServiceImage } from '@/features/customer-services/ServiceImage';
 import { colors, radius, spacing } from '@/theme';
 
 const ACCENT = '#2563EB';
@@ -108,9 +109,7 @@ function SavedProviderCard({
 }) {
   return (
     <Card style={styles.card}>
-      <View style={styles.thumb}>
-        <Ionicons name="sparkles" size={22} color={ACCENT} />
-      </View>
+      <ServiceImage name={provider.category} style={styles.thumb} />
       <View style={styles.info}>
         <Text style={styles.name} numberOfLines={1}>{provider.name}</Text>
         <View style={styles.metaRow}>

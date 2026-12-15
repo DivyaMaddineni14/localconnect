@@ -1,1 +1,1 @@
-export { default } from '../customer/service/[id]';
+export { default } from './category';

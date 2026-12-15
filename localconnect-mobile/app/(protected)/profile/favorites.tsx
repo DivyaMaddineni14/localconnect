@@ -6,6 +6,7 @@ import { Card } from '@/components/common/Card';
 import { EmptyState } from '@/components/common/EmptyState';
 import { LocalOnlyNotice, ProfilePage, PROFILE_ACCENT } from '@/features/customer/profile-ui';
 import { featuredProviders, getDemoCategories, type FeaturedProvider, type ServiceCategory } from '@/features/customer/home-catalog';
+import { useServiceCity } from '@/features/customer-services/LocationPicker';
 import { useProfileData } from '@/features/customer/profile-store';
 import { toast } from '@/store/toast-store';
 import { colors, radius, spacing } from '@/theme';
@@ -14,6 +15,7 @@ type FavoritesTab = 'providers' | 'services';
 
 export default function CustomerFavoritesScreen() {
   const router = useRouter();
+  const location = useServiceCity('Kurnool');
   const providerIds = useProfileData((state) => state.favoriteProviderIds);
   const serviceIds = useProfileData((state) => state.favoriteServiceIds);
   const removeProvider = useProfileData((state) => state.removeFavoriteProvider);
@@ -33,18 +35,17 @@ export default function CustomerFavoritesScreen() {
 
   function openService(category: ServiceCategory, provider?: FeaturedProvider) {
     router.push({
-      pathname: '/(protected)/customer-services/service-details',
+      pathname: '/(protected)/customer-services/category',
       params: {
-        id: category.id,
         categoryId: category.id,
         name: category.name,
-        serviceName: category.name,
         description: category.description,
         startingPrice: String(provider?.startingPrice ?? category.startingPrice),
         rating: String(provider?.rating ?? category.rating),
         reviews: String(provider?.reviews ?? category.reviews),
         tint: category.tint,
-        serviceOptions: JSON.stringify(category.services),
+        services: JSON.stringify(category.services),
+        location,
         ...(provider ? { providerName: provider.name } : {}),
         ...(category.imageUrl ? { imageUrl: category.imageUrl } : {}),
       },
@@ -52,6 +53,13 @@ export default function CustomerFavoritesScreen() {
   }
 
   function openProviderService(provider: FeaturedProvider) {
+    if (provider.id === 'cleanpro') {
+      router.push({
+        pathname: '/(protected)/customer-services/deep-cleaning-providers',
+        params: { providerName: provider.name, location },
+      });
+      return;
+    }
     const category = getDemoCategories().find((item) => item.id === provider.categoryId);
     if (!category) {
       toast.info('There is no booking route for this provider yet.');

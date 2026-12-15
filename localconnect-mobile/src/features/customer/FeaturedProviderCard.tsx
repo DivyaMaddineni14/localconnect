@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { FeaturedProvider } from './home-catalog';
+import { ServiceImage } from '@/features/customer-services/ServiceImage';
 import { colors, radius, spacing } from '@/theme';
 
 const ACCENT = '#2563EB';
@@ -15,9 +16,7 @@ export function FeaturedProviderCard({
   return (
     <View style={styles.card}>
       <View style={styles.top}>
-        <View style={[styles.avatar, { backgroundColor: provider.tint }]}>
-          <Ionicons name={provider.icon} size={24} color={colors.textMuted} />
-        </View>
+        <ServiceImage name={provider.category} categoryId={provider.categoryId} style={styles.avatar} />
         <View style={styles.rating}>
           <Ionicons name="star" size={12} color="#E6A122" />
           <Text style={styles.ratingText}>{provider.rating.toFixed(1)}</Text>

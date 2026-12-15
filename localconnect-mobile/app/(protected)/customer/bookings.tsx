@@ -6,6 +6,7 @@ import { Screen } from '@/components/common/Screen';
 import { Card } from '@/components/common/Card';
 import { colors, radius, spacing } from '@/theme';
 import { useCustomerBookings, type BookingStatus, type CustomerBooking } from '@/features/customer/customer-bookings';
+import { ServiceImage } from '@/features/customer-services/ServiceImage';
 
 const ACCENT = '#2563EB';
 
@@ -110,9 +111,11 @@ function BookingCard({ booking }: { booking: CustomerBooking }) {
   return (
     <Card style={styles.bookingCard}>
       <View style={styles.bookingTop}>
-        <View style={[styles.serviceIcon, { backgroundColor: `${booking.tint}1F` }]}>
-          <Ionicons name={booking.icon} size={20} color={booking.tint} />
-        </View>
+        <ServiceImage
+          name={booking.service}
+          categoryId={booking.categoryId}
+          style={styles.serviceIcon}
+        />
         <View style={styles.serviceInfo}>
           <Text style={styles.serviceName} numberOfLines={1}>{booking.service}</Text>
           <Text style={styles.bookingId}>{booking.bookingId}</Text>
@@ -183,8 +186,6 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: radius.md,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   serviceInfo: { flex: 1, gap: 1 },
   serviceName: { fontSize: 15, fontWeight: '700', color: colors.text },

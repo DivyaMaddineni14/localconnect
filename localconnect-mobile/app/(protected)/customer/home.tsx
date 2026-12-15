@@ -1,50 +1,147 @@
 import { useMemo, useState } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
+import { Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Screen } from '@/components/common/Screen';
-import { FeaturedProviderCard } from '@/features/customer/FeaturedProviderCard';
-import { ServiceGroupCard } from '@/features/customer/ServiceGroupCard';
-import { featuredProviders, getDemoCategories } from '@/features/customer/home-catalog';
+import { featuredProviders, getDemoCategories, type ServiceCategory } from '@/features/customer/home-catalog';
 import { useHomeCatalog } from '@/features/customer/use-home-catalog';
-import { setServiceCity, useServiceCity } from '@/features/customer-services/LocationPicker';
-import { locations } from '@/features/customer-services/catalog';
+import { ProviderAvatar } from '@/features/customer-services/ProviderAvatar';
+import { ServiceImage } from '@/features/customer-services/ServiceImage';
+import { matchesCity, setServiceCity, useServiceCity } from '@/features/customer-services/LocationPicker';
+import { categories as serviceCategories, findCatalogService, locations, offerings } from '@/features/customer-services/catalog';
+import { getProviderDirectoryEntry } from '@/features/customer-services/provider-directory';
 import { colors, radius, spacing } from '@/theme';
+
+const ACCENT = '#2563EB';
+
+const popularServices = [
+  { name: 'Deep Cleaning', categoryId: 'home-cleaning', price: 718, icon: 'sparkles-outline' as const, tint: '#E8F3EA' },
+  { name: 'Salon at Home', categoryId: 'beauty-salon', price: 479, icon: 'cut-outline' as const, tint: '#EFF6FF' },
+  { name: 'Plumbing', categoryId: 'plumbing-services', price: 199, icon: 'water-outline' as const, tint: '#EFF6FF' },
+  { name: 'AC Repair', categoryId: 'ac-appliances', price: 499, icon: 'snow-outline' as const, tint: '#EFF6FF' },
+  { name: 'Electrician', categoryId: 'electrical-services', price: 199, icon: 'flash-outline' as const, tint: '#EFF6FF' },
+];
 
 export default function CustomerHomeScreen() {
   const router = useRouter();
   const city = useServiceCity('Kurnool');
-  const { categories, loading, usingDemoCatalog, error, retry } = useHomeCatalog();
+  const { categories, loading } = useHomeCatalog();
   const [query, setQuery] = useState('');
-  const [filter, setFilter] = useState<'all' | 'categories' | 'providers'>('all');
-  const [expandedCategoryId, setExpandedCategoryId] = useState<string | null>(null);
+  const [filter, setFilter] = useState<'all' | 'services'>('all');
   const [locationPickerOpen, setLocationPickerOpen] = useState(false);
   const [filterMenuOpen, setFilterMenuOpen] = useState(false);
-
   const normalizedQuery = query.trim().toLowerCase();
-  const visibleCategories = useMemo(
+
+  const matchingCategories = useMemo(
     () => categories.filter((category) => `${category.name} ${category.description} ${category.services.join(' ')} ${category.searchTerms.join(' ')}`.toLowerCase().includes(normalizedQuery)),
     [categories, normalizedQuery],
   );
-  const visibleProviders = useMemo(
-    () => featuredProviders.filter((provider) => `${provider.name} ${provider.category}`.toLowerCase().includes(normalizedQuery)),
-    [normalizedQuery],
+  const matchingServices = popularServices.filter((service) => service.name.toLowerCase().includes(normalizedQuery));
+  const verifiedProviders = useMemo(
+    () => featuredProviders.flatMap((provider) => {
+      const providerOfferings = offerings.filter((offering) =>
+        offering.provider === provider.name
+        && offering.locations.some((location) => matchesCity(location, city)),
+      );
+      const targetService = providerOfferings.find((item) =>
+        item.service.name.toLowerCase() === provider.category.toLowerCase(),
+      )?.service;
+      const offering = (targetService
+        ? providerOfferings.find((item) => item.service.id === targetService.id)
+        : undefined)
+        ?? providerOfferings[0];
+      if (!offering) return [];
+
+      const directoryEntry = getProviderDirectoryEntry(provider.name);
+      return [{
+        name: provider.name,
+        serviceId: offering.service.id,
+        serviceName: offering.service.name,
+        serviceDescription: offering.service.description,
+        categoryId: offering.service.categoryId,
+        categoryName: serviceCategories.find((category) => category.id === offering.service.categoryId)?.name
+          ?? provider.category,
+        rating: directoryEntry?.rating ?? provider.rating,
+        reviews: directoryEntry?.reviews ?? provider.reviews,
+        distance: directoryEntry?.distance ?? provider.distance,
+        startingPrice: offering.startingPrice,
+        imageUrl: directoryEntry?.imageUrl ?? '',
+      }];
+    }),
+    [city],
+  );
+  const matchingVerifiedProviders = verifiedProviders.filter((provider) =>
+    `${provider.name} ${provider.serviceName} ${provider.categoryName}`.toLowerCase().includes(normalizedQuery),
   );
 
-  function openCategory(category: (typeof categories)[number], serviceName = category.name) {
+  function openVerifiedProvider(provider: (typeof verifiedProviders)[number]) {
     router.push({
-      pathname: '/(protected)/customer-services/service-details',
+      pathname: '/(protected)/customer-services/deep-cleaning-provider',
       params: {
-        id: category.id,
+        serviceId: provider.serviceId,
+        serviceName: provider.serviceName,
+        serviceDescription: provider.serviceDescription,
+        categoryId: provider.categoryId,
+        categoryName: provider.categoryName,
+        providerName: provider.name,
+        startingPrice: String(provider.startingPrice),
+        rating: String(provider.rating),
+        location: city,
+      },
+    });
+  }
+
+  function openDeepCleaning() {
+    router.push({
+      pathname: '/(protected)/customer-services/deep-cleaning-providers',
+      params: { location: city },
+    });
+  }
+
+  function openCategory(category: ServiceCategory, serviceName = category.name) {
+    router.push({
+      pathname: '/(protected)/customer-services/category',
+      params: {
         categoryId: category.id,
         name: category.name,
-        serviceName,
         description: category.description,
         startingPrice: String(category.startingPrice),
         rating: String(category.rating),
         reviews: String(category.reviews),
         tint: category.tint,
         imageUrl: category.imageUrl ?? '',
+        services: JSON.stringify(category.services),
+        serviceName,
+        location: city,
+      },
+    });
+  }
+
+  function openPopularService(service: (typeof popularServices)[number]) {
+    if (service.name === 'Deep Cleaning') {
+      openDeepCleaning();
+      return;
+    }
+    const category = categories.find((item) => item.id === service.categoryId)
+      ?? getDemoCategories().find((item) => item.id === service.categoryId);
+    if (!category) return;
+    const catalogService = findCatalogService(service.categoryId, service.name, category.name);
+    const serviceOffers = offerings.filter((offering) =>
+      offering.service.id === catalogService?.id
+      && offering.locations.some((location) => matchesCity(location, city)),
+    );
+    router.push({
+      pathname: '/(protected)/customer-services/providers',
+      params: {
+        ...(catalogService ? { serviceId: catalogService.id } : {}),
+        serviceName: service.name,
+        serviceDescription: catalogService?.description ?? category.description,
+        categoryId: catalogService?.categoryId ?? service.categoryId,
+        categoryName: serviceCategories.find((item) => item.id === catalogService?.categoryId)?.name ?? category.name,
+        startingPrice: String(serviceOffers.length
+          ? Math.min(...serviceOffers.map((offering) => offering.startingPrice))
+          : service.price),
+        location: city,
       },
     });
   }
@@ -52,40 +149,39 @@ export default function CustomerHomeScreen() {
   return (
     <Screen>
       <View style={styles.header}>
+        <View style={styles.brand}>
+          <View style={styles.brandMark}><Ionicons name="home" size={18} color="#FFFFFF" /></View>
+          <Text style={styles.brandName}>LocalConnect</Text>
+        </View>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Change service location"
-          onPress={() => setLocationPickerOpen(true)}
-          style={styles.locationButton}
-        >
-          <View style={styles.locationPin}>
-            <Ionicons name="location" size={17} color={ACCENT} />
-          </View>
-          <View style={styles.locationText}>
-            <Text style={styles.eyebrow}>YOUR LOCATION</Text>
-            <View style={styles.locationTitle}>
-              <Text style={styles.city}>{city}, Andhra Pradesh</Text>
-              <Ionicons name="chevron-down" size={15} color={colors.text} />
-            </View>
-          </View>
-        </Pressable>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Notifications, one unread"
+          accessibilityLabel="Notifications"
           onPress={() => router.push('/(protected)/notifications')}
-          style={styles.bell}
+          style={styles.notificationButton}
         >
-          <Ionicons name="notifications-outline" size={22} color={colors.text} />
-          <View style={styles.badge} />
+          <Ionicons name="notifications-outline" size={21} color={colors.text} />
+          <View style={styles.notificationDot} />
         </Pressable>
+      </View>
+
+      <Pressable accessibilityRole="button" onPress={() => setLocationPickerOpen(true)} style={styles.locationButton}>
+        <Ionicons name="location" size={15} color={ACCENT} />
+        <Text style={styles.locationEyebrow}>Your Location</Text>
+        <Text style={styles.locationName}>{city}, Andhra Pradesh</Text>
+        <Ionicons name="chevron-down" size={15} color={colors.textMuted} />
+      </Pressable>
+
+      <View style={styles.greeting}>
+        <Text style={styles.greetingTitle}>Hi Priya</Text>
+        <Text style={styles.greetingSubtitle}>Book trusted local services near you</Text>
       </View>
 
       <View style={styles.searchContainer}>
         <View style={styles.search}>
           <Ionicons name="search" size={19} color={colors.inactive} />
           <TextInput
-            accessibilityLabel="Search services, categories and providers"
-            placeholder="Search for services..."
+            accessibilityLabel="Search services and categories"
+            placeholder="Search for services (e.g. cleaning, plumbing...)"
             placeholderTextColor={colors.inactive}
             style={styles.searchInput}
             value={query}
@@ -94,7 +190,7 @@ export default function CustomerHomeScreen() {
           />
           {query ? (
             <Pressable accessibilityRole="button" accessibilityLabel="Clear search" onPress={() => setQuery('')}>
-              <Ionicons name="close-circle" size={19} color={colors.inactive} />
+              <Ionicons name="close-circle" size={18} color={colors.inactive} />
             </Pressable>
           ) : null}
           <View style={styles.searchDivider} />
@@ -105,15 +201,14 @@ export default function CustomerHomeScreen() {
             onPress={() => setFilterMenuOpen((open) => !open)}
             style={styles.filterButton}
           >
-            <Ionicons name="options-outline" size={20} color={filter === 'all' ? colors.textMuted : ACCENT} />
+            <Ionicons name="options-outline" size={19} color={filter === 'all' ? colors.textMuted : ACCENT} />
           </Pressable>
         </View>
         {filterMenuOpen ? (
           <View style={styles.filterMenu}>
             {([
               ['all', 'All results'],
-              ['categories', 'Services'],
-              ['providers', 'Providers'],
+              ['services', 'Services'],
             ] as const).map(([value, label]) => {
               const selected = filter === value;
               return (
@@ -121,14 +216,11 @@ export default function CustomerHomeScreen() {
                   key={value}
                   accessibilityRole="button"
                   accessibilityState={{ selected }}
-                  onPress={() => {
-                    setFilter(value);
-                    setFilterMenuOpen(false);
-                  }}
-                  style={({ pressed }) => [styles.filterOption, pressed && styles.filterOptionPressed]}
+                  onPress={() => { setFilter(value); setFilterMenuOpen(false); }}
+                  style={styles.filterOption}
                 >
                   <Text style={[styles.filterOptionText, selected && styles.filterOptionSelected]}>{label}</Text>
-                  {selected ? <Ionicons name="checkmark" size={17} color={ACCENT} /> : null}
+                  {selected ? <Ionicons name="checkmark" size={16} color={ACCENT} /> : null}
                 </Pressable>
               );
             })}
@@ -138,105 +230,152 @@ export default function CustomerHomeScreen() {
 
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel="Claim the 25 percent welcome offer"
+        accessibilityLabel="Book now and claim the welcome offer"
         onPress={() => router.push('/(protected)/customer-services/offer-details')}
-        style={({ pressed }) => [styles.promo, pressed && styles.promoPressed]}
+        style={({ pressed }) => [styles.offer, pressed && styles.pressed]}
       >
-        <View style={styles.promoCopy}>
+        <View style={styles.offerCopy}>
           <View style={styles.offerTag}><Text style={styles.offerTagText}>WELCOME OFFER</Text></View>
-          <Text style={styles.promoTitle}>Get 25% OFF</Text>
-          <Text style={styles.promoSubtitle}>Enjoy your first booking</Text>
-          <View style={styles.claimButton}>
-            <Text style={styles.claimText}>Claim now</Text>
-            <Ionicons name="arrow-forward" size={14} color={ACCENT} />
+          <Text style={styles.offerTitle}>Get 25% OFF</Text>
+          <Text style={styles.offerSubtitle}>on your first booking</Text>
+          <View style={styles.offerButton}>
+            <Text style={styles.offerButtonText}>Book Now</Text>
+            <Ionicons name="arrow-forward" size={13} color={ACCENT} />
           </View>
         </View>
-        <View style={styles.promoArt}>
-          <View style={styles.discountCircle}>
-            <Ionicons name="pricetag" size={32} color="#FFFFFF" />
-          </View>
-          <Text style={styles.discountText}>25%</Text>
-          <Text style={styles.offText}>OFF</Text>
+        <View style={styles.offerArt}>
+          <View style={styles.offerCircle}><Ionicons name="pricetag" size={29} color="#FFFFFF" /></View>
+          <Text style={styles.offerPercent}>25%</Text>
         </View>
       </Pressable>
 
-      {/* {usingDemoCatalog ? (
-        <View style={styles.catalogNotice}>
-          <Ionicons name="information-circle-outline" size={17} color="#1E40AF" />
-           <Text style={styles.catalogNoticeText}>
-            Live catalog unavailable{error ? `: ${error}` : ''}. Showing sample services.
-          </Text> 
-          <Pressable accessibilityRole="button" onPress={retry}>
-            <Text style={styles.retryText}>Retry</Text>
+      <View style={styles.section}>
+        <View style={styles.sectionHeader}>
+          <View>
+            <Text style={styles.sectionTitle}>Popular Services</Text>
+            <Text style={styles.sectionSubtitle}>Services loved by your neighbours</Text>
+          </View>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => router.push('/(protected)/customer-services/service-catalog')}
+          >
+            <Text style={styles.viewAll}>View All</Text>
           </Pressable>
         </View>
-      ) : null} */}
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.horizontalList}>
+          {matchingServices.map((service) => (
+            <Pressable
+              key={service.name}
+              accessibilityRole="button"
+              onPress={() => openPopularService(service)}
+              style={({ pressed }) => [styles.serviceCard, pressed && styles.cardPressed]}
+            >
+              <ServiceImage
+                name={service.name}
+                categoryId={service.categoryId}
+                style={styles.serviceIcon}
+              />
+              <View style={styles.serviceCopy}>
+                <Text style={styles.serviceName}>{service.name}</Text>
+                <Text style={styles.servicePrice}>From ₹{service.price}</Text>
+              </View>
+              <Ionicons name="arrow-forward-circle" size={22} color={ACCENT} />
+            </Pressable>
+          ))}
+        </ScrollView>
+        {!matchingServices.length && query ? <Text style={styles.emptyText}>No popular services match “{query}”.</Text> : null}
+      </View>
 
-      {filter !== 'providers' ? (
-        <>
+      {filter === 'all' ? (
+        <View style={styles.section}>
           <View style={styles.sectionHeader}>
             <View>
-              <Text style={styles.sectionTitle}>Popular services</Text>
-              <Text style={styles.sectionSubTitle}>What can we help you with?</Text>
+              <Text style={styles.sectionTitle}>Verified Providers</Text>
+              <Text style={styles.sectionSubtitle}>Trusted professionals near you</Text>
+            </View>
+          </View>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.horizontalList}>
+            {matchingVerifiedProviders.map((provider) => (
+              <View key={provider.name} style={styles.providerCard}>
+                <View style={styles.providerTop}>
+                  <ProviderAvatar
+                    name={provider.name}
+                    imageUrl={provider.imageUrl}
+                    size={43}
+                    style={styles.providerAvatar}
+                  />
+                  <View style={styles.providerRating}>
+                    <Ionicons name="star" size={12} color="#E5A121" />
+                    <Text style={styles.ratingText}>{provider.rating.toFixed(1)}</Text>
+                  </View>
+                </View>
+                <Text numberOfLines={1} style={styles.providerName}>{provider.name}</Text>
+                <Text numberOfLines={1} style={styles.providerDetail}>{provider.serviceName} · {provider.distance}</Text>
+                <View style={styles.providerPriceRow}>
+                  <Text style={styles.providerPrice}>From ₹{provider.startingPrice}</Text>
+                  <Ionicons name="shield-checkmark" size={15} color="#26855B" />
+                </View>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`View ${provider.name} details and book`}
+                  onPress={() => openVerifiedProvider(provider)}
+                  style={({ pressed }) => [styles.bookButton, pressed && styles.pressed]}
+                >
+                  <Text style={styles.bookButtonText}>View & Book</Text>
+                  <Ionicons name="arrow-forward" size={13} color="#FFFFFF" />
+                </Pressable>
+              </View>
+            ))}
+          </ScrollView>
+          {!matchingVerifiedProviders.length && query ? (
+            <Text style={styles.emptyText}>No verified providers match “{query}”.</Text>
+          ) : null}
+        </View>
+      ) : null}
+
+      {filter === 'all' ? (
+        <View style={styles.section}>
+          <View style={styles.sectionHeader}>
+            <View>
+              <Text style={styles.sectionTitle}>Explore by Category</Text>
+              <Text style={styles.sectionSubtitle}>Find the right help for your home</Text>
             </View>
           </View>
           {loading ? <Text style={styles.loading}>Updating service catalog...</Text> : null}
-          <View style={styles.serviceGroups}>
-            {visibleCategories.map((category) => (
-              <ServiceGroupCard
-                key={category.id}
-                category={category}
-                expanded={expandedCategoryId === null ? category.id === categories[0]?.id : expandedCategoryId === category.id}
-                onToggle={() => {
-                  const currentlyExpanded = expandedCategoryId === null
-                    ? category.id === categories[0]?.id
-                    : expandedCategoryId === category.id;
-                  setExpandedCategoryId(currentlyExpanded ? '' : category.id);
-                }}
-                onSelectService={(serviceName) => openCategory(category, serviceName)}
-              />
-            ))}
-          </View>
-          {!visibleCategories.length && query ? <Text style={styles.emptyText}>No services match “{query}”.</Text> : null}
-        </>
-      ) : null}
-
-      {filter !== 'categories' ? (
-        <>
-          <View style={[styles.sectionHeader, styles.providersHeader]}>
-            <View>
-              <Text style={styles.sectionTitle}>Popular providers</Text>
-              <Text style={styles.sectionSubTitle}>Trusted experts near you</Text>
-            </View>
-          </View>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.providerList}>
-            {visibleProviders.map((provider) => {
-              const category = categories.find((item) => item.id === provider.categoryId)
-                ?? getDemoCategories().find((item) => item.id === provider.categoryId);
+          <View style={styles.categoryGrid}>
+            {matchingCategories.map((category) => {
               return (
-                <FeaturedProviderCard
-                  key={provider.id}
-                  provider={provider}
-                  onBook={() => category && openCategory(category, provider.category)}
-                />
+                <Pressable
+                  key={category.id}
+                  accessibilityRole="button"
+                  onPress={() => openCategory(category)}
+                  style={({ pressed }) => [styles.categoryCard, pressed && styles.cardPressed]}
+                >
+                  <ServiceImage
+                    name={category.name}
+                    categoryId={category.id}
+                    imageUrl={category.imageUrl}
+                    style={styles.categoryIcon}
+                  />
+                  <View style={styles.categoryCopy}>
+                    <Text style={styles.categoryName}>{category.name}</Text>
+                    <Text style={styles.categoryPrice}>From ₹{category.startingPrice}</Text>
+                  </View>
+                  <Ionicons name="chevron-forward" size={16} color={colors.textMuted} />
+                </Pressable>
               );
             })}
-          </ScrollView>
-          {!visibleProviders.length && query ? <Text style={styles.emptyText}>No providers match “{query}”.</Text> : null}
-        </>
+          </View>
+          {!matchingCategories.length && query ? <Text style={styles.emptyText}>No categories match “{query}”.</Text> : null}
+        </View>
       ) : null}
 
       <View style={styles.trustNote}>
-        <Ionicons name="shield-checkmark-outline" size={19} color="#4F9B72" />
-        <Text style={styles.trustText}>Local professionals, reliable service.</Text>
+        <Ionicons name="shield-checkmark-outline" size={17} color="#4F9B72" />
+        <Text style={styles.trustText}>Secure bookings · Transparent pricing</Text>
       </View>
 
-      <Modal
-        visible={locationPickerOpen}
-        transparent
-        animationType="fade"
-        onRequestClose={() => setLocationPickerOpen(false)}
-      >
+      <Modal visible={locationPickerOpen} transparent animationType="fade" onRequestClose={() => setLocationPickerOpen(false)}>
         <View style={styles.modalBackdrop}>
           <View style={styles.locationModal}>
             <View style={styles.modalHeading}>
@@ -249,13 +388,10 @@ export default function CustomerHomeScreen() {
               <Pressable
                 key={item}
                 accessibilityRole="button"
-                onPress={() => {
-                  setServiceCity(item);
-                  setLocationPickerOpen(false);
-                }}
+                onPress={() => { setServiceCity(item); setLocationPickerOpen(false); }}
                 style={styles.locationOption}
               >
-                <Ionicons name="location-outline" size={19} color={ACCENT} />
+                <Ionicons name="location-outline" size={18} color={ACCENT} />
                 <Text style={styles.locationOptionText}>{item}, Andhra Pradesh</Text>
                 {item === city ? <Ionicons name="checkmark" size={18} color={ACCENT} /> : null}
               </Pressable>
@@ -267,106 +403,78 @@ export default function CustomerHomeScreen() {
   );
 }
 
-const ACCENT = '#2563EB';
-
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: spacing.xs },
-  locationButton: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  locationPin: { width: 40, height: 40, borderRadius: radius.md, backgroundColor: '#EFF6FF', alignItems: 'center', justifyContent: 'center' },
-  locationText: { gap: 2 },
-  eyebrow: { color: colors.textMuted, fontSize: 9, fontWeight: '700', letterSpacing: 0.9 },
-  locationTitle: { flexDirection: 'row', alignItems: 'center', gap: 5 },
-  city: { color: colors.text, fontSize: 14, fontWeight: '700' },
-  bell: { width: 42, height: 42, alignItems: 'center', justifyContent: 'center', borderRadius: radius.full, backgroundColor: '#F6F7F8' },
-  badge: { position: 'absolute', top: 8, right: 9, width: 8, height: 8, borderRadius: radius.full, backgroundColor: '#EF5B4C', borderWidth: 1.5, borderColor: '#FFFFFF' },
-  searchContainer: { position: 'relative', zIndex: 5, elevation: 5 },
-  search: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    backgroundColor: '#F7F8F9',
-    borderWidth: 1,
-    borderColor: '#EEF0F2',
-    borderRadius: radius.md,
-    paddingHorizontal: spacing.md,
-    minHeight: 52,
-  },
-  searchInput: { flex: 1, paddingVertical: spacing.md, fontSize: 14, color: colors.text },
-  searchDivider: { width: 1, height: 22, backgroundColor: '#E4E6E8', marginHorizontal: 2 },
-  filterButton: { width: 34, height: 40, alignItems: 'center', justifyContent: 'center' },
-  filterMenu: {
-    position: 'absolute',
-    top: 58,
-    right: 0,
-    width: 168,
-    paddingVertical: 5,
-    backgroundColor: '#FFFFFF',
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: '#EEF0F2',
-    shadowColor: '#18212B',
-    shadowOpacity: 0.14,
-    shadowRadius: 12,
-    shadowOffset: { width: 0, height: 5 },
-    elevation: 8,
-  },
-  filterOption: { minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: spacing.md },
-  filterOptionPressed: { backgroundColor: '#EFF6FF' },
-  filterOptionText: { color: colors.text, fontSize: 13, fontWeight: '600' },
-  filterOptionSelected: { color: ACCENT, fontWeight: '700' },
-  promo: {
-    minHeight: 166,
-    overflow: 'hidden',
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    borderRadius: radius.xl,
-    backgroundColor: '#EFF6FF',
-    padding: spacing.lg,
-    marginTop: spacing.xs,
-  },
-  promoCopy: { flex: 1, alignItems: 'flex-start', justifyContent: 'center', gap: 5, zIndex: 1 },
-  offerTag: { backgroundColor: '#FFFFFFB8', borderRadius: radius.full, paddingHorizontal: 9, paddingVertical: 4 },
-  offerTagText: { color: '#1D4ED8', fontSize: 9, fontWeight: '800', letterSpacing: 0.8 },
-  promoTitle: { color: '#172554', fontSize: 24, fontWeight: '800', letterSpacing: -0.5 },
-  promoSubtitle: { color: '#1E40AF', fontSize: 12, fontWeight: '500' },
-  claimButton: { flexDirection: 'row', alignItems: 'center', gap: 7, backgroundColor: '#FFFFFF', borderRadius: radius.full, paddingHorizontal: 13, paddingVertical: 8, marginTop: 4 },
-  claimText: { color: '#1D4ED8', fontSize: 11, fontWeight: '800' },
-  promoArt: { width: 114, alignItems: 'center', justifyContent: 'center', transform: [{ rotate: '-9deg' }] },
-  discountCircle: { width: 76, height: 76, borderRadius: radius.full, backgroundColor: '#3B82F6', alignItems: 'center', justifyContent: 'center', borderWidth: 5, borderColor: '#BFDBFE' },
-  discountText: { position: 'absolute', top: 42, right: 5, color: '#FFFFFF', fontSize: 15, fontWeight: '900' },
-  offText: { position: 'absolute', bottom: 26, right: 12, color: '#1E40AF', fontSize: 13, fontWeight: '900', letterSpacing: 1.4 },
-  catalogNotice: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#EFF6FF', borderRadius: radius.md, paddingHorizontal: spacing.sm, paddingVertical: 7 },
-  catalogNoticeText: { flex: 1, color: '#1E40AF', fontSize: 10, lineHeight: 14 },
-  retryText: { color: '#1D4ED8', fontSize: 11, fontWeight: '800', paddingHorizontal: 3 },
-  sectionHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginTop: spacing.sm,
-  },
-  providersHeader: { marginTop: spacing.lg },
-  sectionTitle: { fontSize: 17, fontWeight: '800', color: colors.text, letterSpacing: -0.2 },
-  sectionSubTitle: { fontSize: 11, color: colors.textMuted, marginTop: 2 },
-  viewAll: { fontSize: 12, color: ACCENT, fontWeight: '700', paddingVertical: spacing.xs },
-  grid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.sm,
-    marginTop: spacing.xs,
-  },
-  serviceGroups: { gap: spacing.sm },
-  providerList: { gap: spacing.md, paddingVertical: 3, paddingRight: spacing.sm },
-  trustNote: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, marginTop: spacing.sm, marginBottom: spacing.md },
-  trustText: { color: colors.textMuted, fontSize: 11, fontWeight: '600' },
-  emptyText: { color: colors.textMuted, fontSize: 13, paddingVertical: spacing.sm },
-  loading: { color: colors.textMuted, fontSize: 12 },
-  modalBackdrop: { flex: 1, backgroundColor: '#00000066', justifyContent: 'flex-end' },
-  locationModal: { backgroundColor: '#FFFFFF', borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, padding: spacing.lg, paddingBottom: spacing.xxl, gap: spacing.sm },
+  brand: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  brandMark: { width: 34, height: 34, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md, backgroundColor: ACCENT },
+  brandName: { color: colors.text, fontSize: 17, fontWeight: '800', letterSpacing: -0.3 },
+  notificationButton: { width: 39, height: 39, alignItems: 'center', justifyContent: 'center', borderRadius: radius.full, backgroundColor: '#F4F6F8' },
+  notificationDot: { position: 'absolute', top: 7, right: 8, width: 7, height: 7, borderRadius: radius.full, backgroundColor: '#EF5B4C', borderWidth: 1, borderColor: '#FFFFFF' },
+  locationButton: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: -spacing.sm },
+  locationEyebrow: { color: colors.textMuted, fontSize: 10, fontWeight: '600' },
+  locationName: { color: colors.text, fontSize: 11, fontWeight: '700' },
+  greeting: { gap: 3, marginTop: spacing.xs },
+  greetingTitle: { color: colors.text, fontSize: 21, fontWeight: '800', letterSpacing: -0.4 },
+  greetingSubtitle: { color: colors.textMuted, fontSize: 12 },
+  searchContainer: { position: 'relative', zIndex: 5, elevation: 5, marginTop: spacing.xs },
+  search: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingHorizontal: spacing.md, borderWidth: 1, borderColor: '#EAECF0', borderRadius: radius.md, backgroundColor: '#FFFFFF' },
+  searchInput: { flex: 1, paddingVertical: spacing.sm, color: colors.text, fontSize: 11 },
+  searchDivider: { width: 1, height: 20, backgroundColor: '#E4E6E8' },
+  filterButton: { width: 30, height: 36, alignItems: 'center', justifyContent: 'center' },
+  filterMenu: { position: 'absolute', top: 53, right: 0, width: 155, paddingVertical: 5, borderWidth: 1, borderColor: '#EEF0F2', borderRadius: radius.md, backgroundColor: '#FFFFFF', shadowColor: '#18212B', shadowOpacity: 0.14, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 8 },
+  filterOption: { minHeight: 40, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: spacing.md },
+  filterOptionText: { color: colors.text, fontSize: 11, fontWeight: '600' },
+  filterOptionSelected: { color: ACCENT, fontWeight: '800' },
+  offer: { minHeight: 137, flexDirection: 'row', justifyContent: 'space-between', overflow: 'hidden', padding: spacing.md, borderRadius: radius.lg, backgroundColor: '#EAF2FF' },
+  offerCopy: { flex: 1, alignItems: 'flex-start', justifyContent: 'center', gap: 3, zIndex: 1 },
+  offerTag: { paddingHorizontal: 8, paddingVertical: 4, borderRadius: radius.full, backgroundColor: '#FFFFFFC9', marginBottom: 2 },
+  offerTagText: { color: '#1D4ED8', fontSize: 8, fontWeight: '800', letterSpacing: 0.7 },
+  offerTitle: { color: '#172554', fontSize: 22, fontWeight: '900' },
+  offerSubtitle: { color: '#1E40AF', fontSize: 11 },
+  offerButton: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4, paddingHorizontal: 11, paddingVertical: 7, borderRadius: radius.full, backgroundColor: '#FFFFFF' },
+  offerButtonText: { color: '#1D4ED8', fontSize: 10, fontWeight: '800' },
+  offerArt: { width: 100, alignItems: 'center', justifyContent: 'center', transform: [{ rotate: '-9deg' }] },
+  offerCircle: { width: 69, height: 69, alignItems: 'center', justifyContent: 'center', borderWidth: 5, borderColor: '#BFDBFE', borderRadius: radius.full, backgroundColor: '#3B82F6' },
+  offerPercent: { position: 'absolute', right: 3, bottom: 20, color: '#FFFFFF', fontSize: 14, fontWeight: '900' },
+  section: { gap: spacing.sm },
+  sectionHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  sectionTitle: { color: colors.text, fontSize: 15, fontWeight: '800', letterSpacing: -0.2 },
+  sectionSubtitle: { color: colors.textMuted, fontSize: 10, marginTop: 2 },
+  viewAll: { color: ACCENT, fontSize: 10, fontWeight: '700' },
+  horizontalList: { gap: spacing.sm, paddingVertical: 2, paddingRight: spacing.sm },
+  serviceCard: { width: 235, minHeight: 78, flexDirection: 'row', alignItems: 'center', gap: spacing.sm, padding: spacing.sm, borderWidth: 1, borderColor: '#EEF0F2', borderRadius: radius.lg, backgroundColor: '#FFFFFF' },
+  serviceIcon: { width: 45, height: 45, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md },
+  serviceCopy: { flex: 1, gap: 5 },
+  serviceName: { color: colors.text, fontSize: 12, fontWeight: '800' },
+  servicePrice: { color: ACCENT, fontSize: 10, fontWeight: '700' },
+  providerCard: { width: 190, padding: spacing.md, gap: spacing.sm, borderWidth: 1, borderColor: '#EEF0F2', borderRadius: radius.lg, backgroundColor: '#FFFFFF' },
+  providerTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  providerAvatar: { width: 43, height: 43, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md },
+  providerRating: { flexDirection: 'row', alignItems: 'center', gap: 3 },
+  ratingText: { color: colors.text, fontSize: 10, fontWeight: '800' },
+  ratingReviews: { color: colors.textMuted, fontSize: 9 },
+  providerName: { color: colors.text, fontSize: 11, fontWeight: '800' },
+  providerDetail: { color: colors.textMuted, fontSize: 9 },
+  providerPriceRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  providerPrice: { color: ACCENT, fontSize: 10, fontWeight: '700' },
+  bookButton: { minHeight: 34, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: spacing.sm, borderRadius: radius.md, backgroundColor: ACCENT },
+  bookButtonText: { color: '#FFFFFF', fontSize: 10, fontWeight: '700' },
+  categoryGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  categoryCard: { width: '48%', minHeight: 65, flexDirection: 'row', alignItems: 'center', gap: spacing.sm, padding: spacing.sm, borderWidth: 1, borderColor: '#EEF0F2', borderRadius: radius.md, backgroundColor: '#FFFFFF' },
+  categoryIcon: { width: 37, height: 37, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md },
+  categoryCopy: { flex: 1, gap: 4 },
+  categoryName: { color: colors.text, fontSize: 10, fontWeight: '800' },
+  categoryPrice: { color: colors.textMuted, fontSize: 9 },
+  trustNote: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, marginVertical: spacing.xs },
+  trustText: { color: colors.textMuted, fontSize: 10, fontWeight: '600' },
+  emptyText: { color: colors.textMuted, fontSize: 11, paddingVertical: spacing.xs },
+  loading: { color: colors.textMuted, fontSize: 10 },
+  modalBackdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: '#00000066' },
+  locationModal: { gap: spacing.sm, padding: spacing.lg, paddingBottom: spacing.xxl, borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, backgroundColor: '#FFFFFF' },
   modalHeading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingBottom: spacing.sm },
   modalTitle: { color: colors.text, fontSize: 17, fontWeight: '800' },
-  locationOption: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: spacing.md, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
-  locationOptionText: { flex: 1, color: colors.text, fontSize: 14, fontWeight: '600' },
-  promoPressed: { opacity: 0.88 },
+  locationOption: { minHeight: 46, flexDirection: 'row', alignItems: 'center', gap: spacing.md, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
+  locationOptionText: { flex: 1, color: colors.text, fontSize: 13, fontWeight: '600' },
+  cardPressed: { opacity: 0.8 },
+  pressed: { opacity: 0.88 },
 });
-
-

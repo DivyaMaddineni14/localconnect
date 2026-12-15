@@ -9,7 +9,7 @@ export default function BookingDetailsScreen() {
   const booking = getBooking(bookingId)
 
   return (
-    <Screen footer={<Action label="View bookings" onPress={() => router.replace('/customer-services/bookings')} />}>
+    <Screen footer={<Action label="View bookings" onPress={() => router.replace('/(protected)/customer/bookings')} />}>
       {!booking ? <Text style={styles.heading}>Booking unavailable</Text> : <>
         <Text style={styles.title}>{booking.offering.service.name}</Text>
         <Card>

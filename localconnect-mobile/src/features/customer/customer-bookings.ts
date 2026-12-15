@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import type { ServiceIcon } from './home-catalog';
+import { getServiceImageUrl } from '@/features/customer-services/service-images';
 
 export type BookingStatus = 'Confirmed' | 'Pending' | 'Completed' | 'Cancelled';
 
@@ -40,6 +41,50 @@ export type CustomerBooking = {
   cancellationAllowed: boolean;
   rescheduleAllowed: boolean;
 };
+
+export type NewCustomerBooking = Pick<
+  CustomerBooking,
+  | 'bookingId'
+  | 'service'
+  | 'icon'
+  | 'tint'
+  | 'scheduleDate'
+  | 'scheduleTime'
+  | 'provider'
+  | 'providerRating'
+  | 'providerReviews'
+  | 'packageName'
+  | 'description'
+  | 'address'
+  | 'servicePrice'
+  | 'totalPrice'
+  | 'categoryId'
+> & {
+  paymentMethod?: string;
+  providerImage?: string;
+  providerPhone?: string;
+};
+
+export function buildCustomerBooking(input: NewCustomerBooking): CustomerBooking {
+  return {
+    ...input,
+    serviceImage: getServiceImageUrl(input.service, input.categoryId) ?? '',
+    status: 'Pending',
+    schedule: `${input.scheduleDate} · ${input.scheduleTime}`,
+    providerImage: input.providerImage ?? '',
+    providerPhone: input.providerPhone ?? '',
+    customerName: 'LocalConnect Customer',
+    customerPhone: '',
+    quantity: 1,
+    additionalCharges: input.totalPrice - input.servicePrice,
+    discount: 0,
+    paymentMethod: input.paymentMethod ?? 'Pay after service',
+    paymentStatus: 'Not paid',
+    timeline: [{ title: 'Booking Confirmed' }, { title: 'Provider On The Way' }, { title: 'Service Started' }, { title: 'Service Completed' }],
+    cancellationAllowed: true,
+    rescheduleAllowed: true,
+  };
+}
 
 const BOOKINGS: CustomerBooking[] = [
   {
@@ -157,12 +202,16 @@ const BOOKINGS: CustomerBooking[] = [
 
 type CustomerBookingsState = {
   bookings: CustomerBooking[];
+  addBooking: (booking: CustomerBooking) => void;
   cancelBooking: (bookingId: string) => void;
   rescheduleBooking: (bookingId: string, date: string, time: string, schedule: string) => void;
 };
 
 export const useCustomerBookings = create<CustomerBookingsState>((set) => ({
   bookings: BOOKINGS,
+  addBooking: (booking) => set((state) => ({
+    bookings: [booking, ...state.bookings.filter((item) => item.bookingId !== booking.bookingId)],
+  })),
   cancelBooking: (bookingId) => set((state) => ({
     bookings: state.bookings.map((booking) => booking.bookingId === bookingId
       ? { ...booking, status: 'Cancelled', cancellationAllowed: false, rescheduleAllowed: false }

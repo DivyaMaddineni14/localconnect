@@ -7,12 +7,15 @@ import { FeaturedProviderCard } from '@/features/customer/FeaturedProviderCard';
 import { HomeCategoryCard } from '@/features/customer/HomeCategoryCard';
 import { featuredProviders, getDemoCategories } from '@/features/customer/home-catalog';
 import { useHomeCatalog } from '@/features/customer/use-home-catalog';
+import { matchesCity, useServiceCity } from '@/features/customer-services/LocationPicker';
+import { offerings } from '@/features/customer-services/catalog';
 import { colors, radius, spacing } from '@/theme';
 
 export default function CustomerSearchScreen() {
   const router = useRouter();
   const params = useLocalSearchParams<{ query?: string }>();
   const { width } = useWindowDimensions();
+  const location = useServiceCity('Kurnool');
   const { categories, usingDemoCatalog } = useHomeCatalog();
   const [query, setQuery] = useState(params.query ?? '');
   const cardWidth = (width - spacing.lg * 2 - spacing.md * 2) / 3;
@@ -22,28 +25,34 @@ export default function CustomerSearchScreen() {
     [categories, normalizedQuery],
   );
   const matchingProviders = useMemo(
-    () => featuredProviders.filter((provider) => `${provider.name} ${provider.category}`.toLowerCase().includes(normalizedQuery)),
-    [normalizedQuery],
+    () => featuredProviders.filter((provider) =>
+      `${provider.name} ${provider.category}`.toLowerCase().includes(normalizedQuery)
+      && offerings.some((offering) =>
+        offering.provider === provider.name && offering.locations.some((city) => matchesCity(city, location)),
+      ),
+    ),
+    [location, normalizedQuery],
   );
 
   useEffect(() => {
     if (typeof params.query === 'string') setQuery(params.query);
   }, [params.query]);
 
-  function openCategory(category: (typeof categories)[number]) {
+  function openCategory(category: (typeof categories)[number], providerName?: string) {
     router.push({
-      pathname: '/(protected)/customer-services/service-details',
+      pathname: '/(protected)/customer-services/category',
       params: {
-        id: category.id,
         categoryId: category.id,
         name: category.name,
-        serviceName: category.services.find((service) => service.toLowerCase().includes(normalizedQuery)) ?? category.name,
         description: category.description,
         startingPrice: String(category.startingPrice),
         rating: String(category.rating),
         reviews: String(category.reviews),
         tint: category.tint,
         imageUrl: category.imageUrl ?? '',
+        services: JSON.stringify(category.services),
+        location,
+        ...(providerName ? { providerName } : {}),
       },
     });
   }
@@ -104,7 +113,7 @@ export default function CustomerSearchScreen() {
             <FeaturedProviderCard
               key={provider.id}
               provider={provider}
-              onBook={() => category && openCategory(category)}
+              onBook={() => category && openCategory(category, provider.name)}
             />
           );
         })}

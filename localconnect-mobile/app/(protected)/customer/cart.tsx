@@ -3,7 +3,9 @@ import { useRouter } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Screen } from '@/components/common/Screen';
 import { useBookingCart } from '@/features/customer/booking-cart';
-import { toast } from '@/store/toast-store';
+import { getDemoCategories } from '@/features/customer/home-catalog';
+import { useServiceCity } from '@/features/customer-services/LocationPicker';
+import { ServiceImage } from '@/features/customer-services/ServiceImage';
 import { colors, radius, spacing } from '@/theme';
 
 function formatDate(value: string) {
@@ -17,6 +19,7 @@ export default function CustomerCartScreen() {
   const router = useRouter();
   const items = useBookingCart((state) => state.items);
   const removeItem = useBookingCart((state) => state.removeItem);
+  const location = useServiceCity('Kurnool');
   const total = items.reduce((sum, item) => sum + item.price, 0);
 
   return (
@@ -34,7 +37,11 @@ export default function CustomerCartScreen() {
         <>
           {items.map((item) => (
             <View key={item.id} style={styles.item}>
-              <View style={styles.itemIcon}><Ionicons name="construct-outline" size={22} color="#3B82F6" /></View>
+              <ServiceImage
+                name={item.categoryName}
+                categoryId={item.categoryId}
+                style={styles.itemIcon}
+              />
               <View style={styles.itemInfo}>
                 <Text style={styles.itemName}>{item.categoryName}</Text>
                 <Text style={styles.itemPackage}>{item.packageName}</Text>
@@ -66,12 +73,31 @@ export default function CustomerCartScreen() {
           </View>
           <Pressable
             accessibilityRole="button"
-            onPress={() => toast.info('Your cart is ready. Checkout will be available when payments are connected.')}
+            onPress={() => {
+              const item = items[0];
+              if (!item) return;
+              const category = getDemoCategories().find((entry) => entry.id === item.categoryId);
+              router.push({
+                pathname: '/(protected)/customer-services/providers',
+                params: {
+                  categoryId: item.categoryId,
+                  categoryName: category?.name ?? item.categoryName,
+                  serviceName: item.categoryName,
+                  description: category?.description ?? `${item.categoryName} service from local professionals.`,
+                  startingPrice: String(item.price),
+                  location,
+                  cartItemId: item.id,
+                },
+              });
+            }}
             style={({ pressed }) => [styles.primaryButton, pressed && styles.pressed]}
           >
-            <Text style={styles.primaryText}>Continue</Text>
+            <Text style={styles.primaryText}>{items.length > 1 ? 'Book first service' : 'Continue to booking'}</Text>
             <Ionicons name="arrow-forward" size={17} color="#FFFFFF" />
           </Pressable>
+          {items.length > 1 ? (
+            <Text style={styles.totalHint}>Book one service at a time; the remaining cart items will stay here.</Text>
+          ) : null}
         </>
       )}
     </Screen>
@@ -84,7 +110,7 @@ const styles = StyleSheet.create({
   emptyTitle: { color: colors.text, fontSize: 18, fontWeight: '800' },
   emptyMessage: { color: colors.textMuted, fontSize: 13, lineHeight: 19, textAlign: 'center', maxWidth: 280 },
   item: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, backgroundColor: '#FFFFFF', borderRadius: radius.lg, padding: spacing.md, borderWidth: 1, borderColor: colors.border },
-  itemIcon: { width: 48, height: 48, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: '#EFF6FF' },
+  itemIcon: { width: 48, height: 48, borderRadius: radius.md },
   itemInfo: { flex: 1, gap: 3 },
   itemName: { color: colors.text, fontSize: 14, fontWeight: '800' },
   itemPackage: { color: colors.textMuted, fontSize: 12 },
